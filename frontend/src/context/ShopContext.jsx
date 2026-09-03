@@ -178,7 +178,7 @@ export const ShopProvider = ({ children }) => {
       setAppliedPromo({ code: cleanCode, ...PROMO_CODES[cleanCode] });
       addToast(`Promo code "${cleanCode}" applied successfully!`, 'success');
     } else {
-      setPromoError('Invalid promo code. Try "RADIANT15" for 15% off!');
+      setPromoError('Invalid promo code.');
       addToast('Invalid promo code', 'error');
     }
   };

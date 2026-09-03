@@ -1,25 +1,28 @@
 import express from 'express';
 import cors from 'cors';
-import { 
-  PRODUCTS, 
-  CATEGORIES, 
-  CURRENCIES, 
-  PROMO_CODES, 
-  LOOKBOOK_ITEMS, 
-  TESTIMONIALS, 
-  PRESS_LOGOS 
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcrypt';
+import pool, { initDB } from './db.js';
+import { verifyToken, requireRole } from './middleware/auth.js';
+import {
+  PRODUCTS,
+  CATEGORIES,
+  CURRENCIES,
+  PROMO_CODES,
+  LOOKBOOK_ITEMS,
+  TESTIMONIALS,
+  PRESS_LOGOS
 } from './data/products.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
+  : ['http://localhost:5173'];
 
 // Middleware
-app.use(cors());
+app.use(cors({ origin: ALLOWED_ORIGINS }));
 app.use(express.json());
-
-// In-Memory Database for Subscriptions and Orders
-const orders = [];
-const newsletterSubscribers = new Set();
 
 // Logging middleware
 app.use((req, res, next) => {
@@ -137,13 +140,13 @@ app.post('/api/promo/validate', (req, res) => {
   } else {
     return res.status(404).json({
       valid: false,
-      message: 'Invalid promo code. Try "RADIANT15" for 15% off.'
+      message: 'Invalid promo code.'
     });
   }
 });
 
 // 7. Checkout / Order Creation
-app.post('/api/checkout', (req, res) => {
+app.post('/api/checkout', async (req, res) => {
   const { customer, items, shipping, payment, totals } = req.body;
 
   if (!items || !items.length) {
@@ -163,7 +166,20 @@ app.post('/api/checkout', (req, res) => {
     estimatedDelivery: '2-4 Business Days'
   };
 
-  orders.push(newOrder);
+  await pool.query(
+    `INSERT INTO orders (order_id, customer, items, shipping, payment, totals, status, estimated_delivery)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [
+      newOrder.orderId,
+      JSON.stringify(newOrder.customer),
+      JSON.stringify(newOrder.items),
+      JSON.stringify(newOrder.shipping),
+      JSON.stringify(newOrder.payment),
+      JSON.stringify(newOrder.totals),
+      newOrder.status,
+      newOrder.estimatedDelivery
+    ]
+  );
 
   console.log(`[Order Confirmed] Order ID: ${orderId} | Items: ${items.length}`);
 
@@ -175,24 +191,95 @@ app.post('/api/checkout', (req, res) => {
 });
 
 // 8. Newsletter Subscription
-app.post('/api/newsletter', (req, res) => {
+app.post('/api/newsletter', async (req, res) => {
   const { email } = req.body;
   if (!email || !email.includes('@')) {
     return res.status(400).json({ error: 'Valid email address is required.' });
   }
 
-  newsletterSubscribers.add(email.trim().toLowerCase());
+  const clean = email.trim().toLowerCase();
+  await pool.query(
+    `INSERT INTO newsletter_subscribers (email) VALUES ($1) ON CONFLICT (email) DO NOTHING`,
+    [clean]
+  );
 
   res.status(200).json({
     success: true,
     message: 'Welcome to the Radiant VIP Atelier!',
-    vipCode: 'VIPGOLD',
-    discountPercent: 25
+    vipCode: process.env.PROMO_VIPGOLD_DISCOUNT ? 'VIPGOLD' : 'VIPGOLD',
+    discountPercent: parseInt(process.env.PROMO_VIPGOLD_DISCOUNT) || 25
+  });
+});
+
+// 9. Admin Stats & Orders (protected — admin JWT required)
+app.get('/api/admin/stats', verifyToken, requireRole('admin'), async (req, res) => {
+  const [ordersCount, subscribersCount, revenueResult] = await Promise.all([
+    pool.query('SELECT COUNT(*) AS count FROM orders'),
+    pool.query('SELECT COUNT(*) AS count FROM newsletter_subscribers'),
+    pool.query(`SELECT COALESCE(SUM((totals->>'total')::numeric), 0) AS total FROM orders WHERE status = 'CONFIRMED'`),
+  ]);
+
+  const { PRODUCTS } = await import('./data/products.js');
+
+  res.json({
+    totalOrders:        parseInt(ordersCount.rows[0].count),
+    totalSubscribers:   parseInt(subscribersCount.rows[0].count),
+    totalProducts:      PRODUCTS.length,
+    estimatedRevenue:   parseFloat(revenueResult.rows[0].total).toFixed(2),
+  });
+});
+
+app.get('/api/admin/orders', verifyToken, requireRole('admin'), async (req, res) => {
+  const limit = Math.min(parseInt(req.query.limit) || 20, 100);
+  const result = await pool.query(
+    'SELECT order_id, customer, items, totals, status, created_at FROM orders ORDER BY created_at DESC LIMIT $1',
+    [limit]
+  );
+  res.json({ orders: result.rows });
+});
+
+// 10. Admin Login — DB-backed, bcrypt verified, JWT issued
+app.post('/api/admin/login', async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) {
+    return res.status(400).json({ success: false, message: 'Email and password are required.' });
+  }
+
+  // 1. Look up user by email
+  const result = await pool.query(
+    'SELECT id, name, email, password_hash, role, is_active FROM users WHERE email = $1',
+    [email.trim().toLowerCase()]
+  );
+
+  const user = result.rows[0];
+
+  // 2. Use a constant-time compare even on "not found" to prevent timing attacks
+  const dummyHash = '$2b$12$invalidsaltxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';
+  const hashToCompare = user ? user.password_hash : dummyHash;
+  const passwordMatch = await bcrypt.compare(password, hashToCompare);
+
+  // 3. Fail if user not found, password wrong, account inactive, or not admin
+  if (!user || !passwordMatch || !user.is_active || user.role !== 'admin') {
+    return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+  }
+
+  // 4. Issue JWT — payload never contains password_hash
+  const payload = { id: user.id, name: user.name, email: user.email, role: user.role };
+  const token = jwt.sign(payload, process.env.JWT_SECRET, {
+    expiresIn: process.env.JWT_EXPIRES_IN || '8h'
+  });
+
+  return res.json({
+    success: true,
+    token,
+    admin: { id: user.id, name: user.name, email: user.email, role: user.role }
   });
 });
 
 // Start Server with error handling
-const startServer = (port) => {
+const startServer = async (port) => {
+  await initDB();
+
   const server = app.listen(port, () => {
     console.log(`=============================================`);
     console.log(`  ✦ RADIANT WEARS ATELIER BACKEND API ✦`);
