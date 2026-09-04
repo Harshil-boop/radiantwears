@@ -9,10 +9,10 @@ export const CATEGORIES = [
 ];
 
 export const CURRENCIES = {
-  USD: { symbol: '$', rate: 1.0, label: 'USD ($)' },
-  EUR: { symbol: '€', rate: 0.92, label: 'EUR (€)' },
-  GBP: { symbol: '£', rate: 0.79, label: 'GBP (£)' },
-  INR: { symbol: '₹', rate: 86.5, label: 'INR (₹)' }
+  INR: { symbol: '₹', rate: 1.0, label: 'INR (₹)' },
+  USD: { symbol: '$', rate: 0.012, label: 'USD ($)' },
+  EUR: { symbol: '€', rate: 0.011, label: 'EUR (€)' },
+  GBP: { symbol: '£', rate: 0.0095, label: 'GBP (£)' }
 };
 
 export const PROMO_CODES = {

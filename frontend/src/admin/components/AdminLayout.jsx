@@ -96,6 +96,10 @@ export default function AdminLayout() {
       <div className="admin-main">
         {/* Top bar */}
         <header className="admin-topbar">
+          <div className="admin-topbar-title">
+            <Sparkles size={16} strokeWidth={1.5} />
+            <span>Radiant Wears Admin</span>
+          </div>
           <button
             className="admin-topbar-menu"
             onClick={() => setSidebarOpen(true)}
@@ -103,10 +107,6 @@ export default function AdminLayout() {
           >
             <Menu size={22} />
           </button>
-          <div className="admin-topbar-title">
-            <Sparkles size={16} strokeWidth={1.5} />
-            <span>Radiant Wears Admin</span>
-          </div>
         </header>
 
         {/* Page content injected here */}

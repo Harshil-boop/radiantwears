@@ -79,7 +79,7 @@ export const Navbar = () => {
             <Sparkles size={13} /> SUMMER '26 DROP
           </span>
           <span className="announcement-text">
-            Complimentary Worldwide Express Delivery on orders over $150
+            Complimentary Worldwide Express Delivery on orders over ₹150
           </span>
           <button 
             className="promo-chip"

@@ -36,7 +36,7 @@ function OrderRow({ order }) {
   const items = Array.isArray(order.items) ? order.items : [];
   const itemCount = items.reduce((s, i) => s + (i.quantity || 1), 0);
   const total = order.totals?.total
-    ? `$${parseFloat(order.totals.total).toFixed(2)}`
+    ? `₹${parseFloat(order.totals.total).toFixed(2)}`
     : '—';
   const date = order.created_at
     ? new Date(order.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -181,7 +181,7 @@ export default function AdminDashboard() {
         <StatCard
           icon={TrendingUp}
           label="Revenue (Estimated)"
-          value={stats?.estimatedRevenue != null ? `$${Number(stats.estimatedRevenue).toLocaleString()}` : null}
+          value={stats?.estimatedRevenue != null ? `₹${Number(stats.estimatedRevenue).toLocaleString()}` : null}
           sub="From confirmed orders"
           accent="emerald"
           loading={loading}
@@ -200,6 +200,11 @@ export default function AdminDashboard() {
             {[...Array(4)].map((_, i) => (
               <div key={i} className="admin-row-skeleton" style={{ animationDelay: `${i * 0.08}s` }} />
             ))}
+          </div>
+        ) : error ? (
+          <div className="admin-empty-state">
+            <AlertCircle size={36} strokeWidth={1} style={{ color: '#ef4444' }} />
+            <p>Failed to load orders. Please retry.</p>
           </div>
         ) : orders.length === 0 ? (
           <div className="admin-empty-state">

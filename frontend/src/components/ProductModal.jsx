@@ -141,7 +141,7 @@ export const ProductModal = () => {
               {product.originalPrice && (
                 <span className="modal-price-original">{formatPrice(product.originalPrice)}</span>
               )}
-              <span className="modal-tax-note">Tax included. Free express shipping on $150+</span>
+              <span className="modal-tax-note">Tax included. Free express shipping on ₹150+</span>
             </div>
 
             {/* Stock Alert */}
@@ -332,7 +332,7 @@ export const ProductModal = () => {
                         <Truck size={18} color="var(--accent-emerald)" />
                         <div>
                           <strong>Complimentary Express Delivery</strong>
-                          <span>Free on orders over $150. Delivered in 2-4 business days.</span>
+                          <span>Free on orders over ₹150. Delivered in 2-4 business days.</span>
                         </div>
                       </div>
                       <div className="perk-row">

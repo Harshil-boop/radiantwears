@@ -3074,3 +3074,133 @@
   border-color: var(--accent-gold);
   color: var(--accent-gold);
 }
+
+/* --------------------------------------------------------------------------
+   12. STOREFRONT MOBILE RESPONSIVENESS (MOBILE & SMALL TABLET VIEWPORTS)
+   -------------------------------------------------------------------------- */
+.radiant-app {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    padding: 2.5rem 0 1.5rem;
+    min-height: auto;
+  }
+
+  .hero-title {
+    font-size: 2.15rem;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+    word-break: break-word;
+  }
+
+  .hero-subtitle {
+    font-size: 0.925rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .hero-actions .hero-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 0.85rem 1.25rem;
+  }
+
+  .hero-metrics {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .drawer-content {
+    max-width: 100%;
+  }
+
+  .checkout-modal-content {
+    padding: 1.25rem;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 576px) {
+  .announcement-bar {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.7rem;
+  }
+
+  .announcement-content {
+    gap: 0.35rem;
+    justify-content: center;
+  }
+
+  .announcement-text {
+    font-size: 0.7rem;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .nav-container {
+    padding: 0 0.5rem;
+    gap: 0.35rem;
+    height: 60px;
+  }
+
+  .logo-emblem {
+    width: 32px;
+    height: 32px;
+  }
+
+  .logo-title {
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
+  }
+
+  .logo-subtitle {
+    font-size: 0.5rem;
+    letter-spacing: 0.18em;
+  }
+
+  .nav-actions {
+    gap: 0.25rem;
+  }
+
+  .action-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .cart-trigger-btn {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .cart-total-text {
+    display: none;
+  }
+
+  .hero-title {
+    font-size: 1.75rem;
+  }
+
+  .footer-top-grid {
+    gap: 2rem;
+  }
+
+  .footer-bottom-bar {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+  }
+}

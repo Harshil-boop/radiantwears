@@ -27,8 +27,8 @@ export const ShopProvider = ({ children }) => {
   };
 
   // Currency State
-  const [currency, setCurrency] = useState('USD');
-  const currencyInfo = CURRENCIES[currency] || CURRENCIES.USD;
+  const [currency, setCurrency] = useState('INR');
+  const currencyInfo = CURRENCIES[currency] || CURRENCIES.INR;
 
   const formatPrice = (usdAmount) => {
     const converted = usdAmount * currencyInfo.rate;

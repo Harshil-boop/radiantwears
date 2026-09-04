@@ -80,16 +80,70 @@
 
 .admin-sidebar-close {
   display: none;
-  background: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: none;
-  color: #6e6e80;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e5b869, #ff5e62, #8a2be2, #00d2ff);
+  background-size: 300% 300%;
+  animation: dynamicCloseGradient 6s ease infinite;
+  color: #ffffff;
   cursor: pointer;
-  padding: 4px;
-  border-radius: 6px;
-  transition: color 0.15s;
   flex-shrink: 0;
+  margin-left: auto;
+  box-shadow: 0 4px 15px rgba(229, 184, 105, 0.3), 0 0 15px rgba(138, 43, 226, 0.2);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  z-index: 1;
 }
-.admin-sidebar-close:hover { color: #f5f5f7; }
+
+.admin-sidebar-close::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: rgba(18, 18, 24, 0.85);
+  border-radius: 10px;
+  z-index: -1;
+  transition: background 0.3s ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.admin-sidebar-close svg {
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s ease, filter 0.3s ease;
+  color: #fce7b0;
+  filter: drop-shadow(0 0 6px rgba(229, 184, 105, 0.8));
+}
+
+.admin-sidebar-close:hover {
+  transform: translateY(-1px) scale(1.08);
+  box-shadow: 0 6px 22px rgba(229, 184, 105, 0.45), 0 0 25px rgba(255, 94, 98, 0.35);
+}
+
+.admin-sidebar-close:hover::before {
+  background: rgba(25, 22, 32, 0.6);
+}
+
+.admin-sidebar-close:hover svg {
+  transform: rotate(90deg) scale(1.15);
+  color: #ffffff;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.95));
+}
+
+.admin-sidebar-close:active {
+  transform: scale(0.92);
+  box-shadow: 0 2px 8px rgba(229, 184, 105, 0.3);
+}
+
+@keyframes dynamicCloseGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
 
 /* User info strip */
 .admin-sidebar-user {
@@ -267,16 +321,70 @@
 
 .admin-topbar-menu {
   display: none;
-  background: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
   border: none;
-  color: #a3a3b2;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e5b869, #ff5e62, #8a2be2, #00d2ff);
+  background-size: 300% 300%;
+  animation: dynamicMenuGradient 6s ease infinite;
+  color: #ffffff;
   cursor: pointer;
-  padding: 4px;
-  border-radius: 8px;
-  transition: color 0.15s;
   flex-shrink: 0;
+  margin-left: auto;
+  box-shadow: 0 4px 15px rgba(229, 184, 105, 0.35), 0 0 20px rgba(138, 43, 226, 0.25);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  z-index: 1;
 }
-.admin-topbar-menu:hover { color: #f5f5f7; }
+
+.admin-topbar-menu::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: rgba(15, 15, 20, 0.85);
+  border-radius: 10px;
+  z-index: -1;
+  transition: background 0.3s ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.admin-topbar-menu svg {
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease, color 0.3s ease;
+  filter: drop-shadow(0 0 6px rgba(229, 184, 105, 0.8));
+  color: #fce7b0;
+}
+
+.admin-topbar-menu:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 8px 25px rgba(255, 94, 98, 0.45), 0 0 30px rgba(0, 210, 255, 0.4);
+}
+
+.admin-topbar-menu:hover::before {
+  background: rgba(20, 18, 30, 0.6);
+}
+
+.admin-topbar-menu:hover svg {
+  transform: rotate(90deg) scale(1.15);
+  color: #ffffff;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.9));
+}
+
+.admin-topbar-menu:active {
+  transform: scale(0.92);
+  box-shadow: 0 2px 10px rgba(229, 184, 105, 0.3);
+}
+
+@keyframes dynamicMenuGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
 
 .admin-topbar-title {
   display: flex;
@@ -328,12 +436,15 @@
 /* ── RESPONSIVE ──────────────────────────────────────────── */
 @media (max-width: 900px) {
   .admin-sidebar {
+    width: 100vw;
+    width: 100dvw;
+    max-width: 100%;
     transform: translateX(-100%);
     box-shadow: none;
   }
   .admin-sidebar--open {
     transform: translateX(0);
-    box-shadow: 10px 0 40px rgba(0,0,0,0.6);
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
   }
   .admin-sidebar-close {
     display: flex;

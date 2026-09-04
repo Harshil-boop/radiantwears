@@ -110,7 +110,8 @@ async function initAdmin() {
 
   await pool.query(
     `INSERT INTO users (name, email, password_hash, role)
-     VALUES ($1, $2, $3, 'admin')`,
+     VALUES ($1, $2, $3, 'admin')
+     ON CONFLICT (email) DO NOTHING`,
     ['Radiant Admin', email.toLowerCase(), hash]
   );
 
