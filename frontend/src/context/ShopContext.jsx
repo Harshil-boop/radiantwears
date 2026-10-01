@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { PRODUCTS, CURRENCIES, PROMO_CODES } from '../data/products';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { CURRENCIES, PROMO_CODES } from '../data/products';
 
 const ShopContext = createContext();
 
@@ -12,6 +12,32 @@ export const useShop = () => {
 };
 
 export const ShopProvider = ({ children }) => {
+  // Database-driven Products State
+  const [products, setProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState(null);
+
+  const refreshProducts = useCallback(async () => {
+    setProductsLoading(true);
+    setProductsError(null);
+    try {
+      const res = await fetch('/api/products');
+      if (!res.ok) throw new Error('Failed to load products from database');
+      const data = await res.json();
+      setProducts(data.products || []);
+    } catch (err) {
+      console.error('[ShopContext] Error fetching products:', err);
+      setProductsError(err.message || 'Error fetching catalog');
+      setProducts([]);
+    } finally {
+      setProductsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshProducts();
+  }, [refreshProducts]);
+
   // Theme State
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem('rw_theme') || 'dark';
@@ -261,7 +287,11 @@ export const ShopProvider = ({ children }) => {
         sortOption,
         setSortOption,
         maxPriceFilter,
-        setMaxPriceFilter
+        setMaxPriceFilter,
+        products,
+        productsLoading,
+        productsError,
+        refreshProducts
       }}
     >
       {children}

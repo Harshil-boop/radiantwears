@@ -81,6 +81,60 @@ export async function initDB() {
     );
   `);
 
+  // 4. Products table — fashion apparel catalog
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS products (
+      id              SERIAL PRIMARY KEY,
+      product_id      TEXT UNIQUE NOT NULL,
+      name            TEXT NOT NULL,
+      category        TEXT NOT NULL,
+      product_type    TEXT,
+      description     TEXT,
+      price           NUMERIC(10, 2) NOT NULL,
+      original_price  NUMERIC(10, 2),
+      discount_info   TEXT,
+      badge           TEXT,
+      tag             TEXT,
+      stock           INTEGER NOT NULL DEFAULT 10,
+      status          TEXT NOT NULL DEFAULT 'active',
+      sizes           JSONB NOT NULL DEFAULT '[]'::jsonb,
+      colors          JSONB NOT NULL DEFAULT '[]'::jsonb,
+      features        JSONB NOT NULL DEFAULT '[]'::jsonb,
+      care            TEXT,
+      image           TEXT NOT NULL,
+      secondary_image TEXT,
+      rating          NUMERIC(3, 1) DEFAULT 5.0,
+      reviews_count   INTEGER DEFAULT 0,
+      featured        BOOLEAN DEFAULT true,
+      display_order   INTEGER DEFAULT 0,
+      created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
+  // Products updated_at trigger
+  await pool.query(`
+    DO $$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger
+        WHERE tgname = 'products_set_updated_at'
+      ) THEN
+        CREATE TRIGGER products_set_updated_at
+        BEFORE UPDATE ON products
+        FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+      END IF;
+    END $$;
+  `);
+
+  // Products indexes
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_products_product_id ON products (product_id);
+    CREATE INDEX IF NOT EXISTS idx_products_category   ON products (category);
+    CREATE INDEX IF NOT EXISTS idx_products_status     ON products (status);
+    CREATE INDEX IF NOT EXISTS idx_products_created_at ON products (created_at DESC);
+  `);
+
   console.log('[DB] Tables ready.');
 
   // Seed the initial admin account (runs once; skipped if email already exists)

@@ -665,12 +665,23 @@
    3. CATALOG & PRODUCT GRID
    -------------------------------------------------------------------------- */
 .catalog-section {
-  padding: 5rem 0;
+  padding: 3rem 0;
 }
 
 .section-header {
   max-width: 650px;
-  margin: 0 auto 3rem;
+  margin: 0 auto 2rem;
+}
+
+.section-header.text-center,
+.text-center {
+  text-align: center;
+}
+
+.section-header--left {
+  max-width: 760px;
+  margin: 0 0 1.75rem 0;
+  text-align: left;
 }
 
 .section-eyebrow {
@@ -1580,7 +1591,7 @@
    5. LOOKBOOK & SHOP THE LOOK
    -------------------------------------------------------------------------- */
 .lookbook-section {
-  padding: 6rem 0;
+  padding: 3.5rem 0;
   background: var(--bg-secondary);
   border-top: 1px solid var(--glass-border);
   border-bottom: 1px solid var(--glass-border);
@@ -1588,16 +1599,16 @@
 
 .lookbook-tabs-row {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 1rem;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.75rem;
   flex-wrap: wrap;
 }
 
 .lookbook-tab-btn {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   padding: 0.75rem 1.75rem;
   background: var(--bg-elevated);
   border: 1px solid var(--glass-border);
@@ -2578,7 +2589,7 @@
    8. REVIEWS & TESTIMONIALS
    -------------------------------------------------------------------------- */
 .reviews-section {
-  padding: 6rem 0;
+  padding: 3.5rem 0 2rem;
 }
 
 .press-quotes-grid {
@@ -2723,7 +2734,7 @@
    9. SUSTAINABILITY & PILLARS
    -------------------------------------------------------------------------- */
 .sustainability-section {
-  padding: 6rem 0;
+  padding: 3.5rem 0;
   background: var(--bg-secondary);
 }
 
@@ -2747,10 +2758,10 @@
 
 .pillar-card {
   padding: 2.25rem 1.75rem;
-  text-align: center;
+  text-align: left;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .pillar-icon-box {
@@ -2782,13 +2793,13 @@
    10. NEWSLETTER VIP CLUB
    -------------------------------------------------------------------------- */
 .newsletter-section {
-  padding: 5rem 0;
+  padding: 1.5rem 0 3rem;
 }
 
 .newsletter-card {
   position: relative;
   overflow: hidden;
-  padding: 4rem 2rem;
+  padding: 3rem 2rem;
   text-align: center;
   border-color: rgba(229, 184, 105, 0.3);
 }
@@ -2905,14 +2916,14 @@
 .footer-section {
   background: var(--bg-primary);
   border-top: 1px solid var(--glass-border);
-  padding: 5rem 0 2rem;
+  padding: 3.5rem 0 2rem;
 }
 
 .footer-top-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 3rem;
-  margin-bottom: 4rem;
+  gap: 2.5rem;
+  margin-bottom: 2.5rem;
 }
 
 @media (min-width: 768px) {

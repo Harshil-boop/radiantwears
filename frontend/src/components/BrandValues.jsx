@@ -28,7 +28,7 @@ export const BrandValues = () => {
   return (
     <section id="sustainability" className="sustainability-section">
       <div className="container">
-        <div className="section-header text-center">
+        <div className="section-header section-header--left">
           <span className="section-eyebrow">OUR PILLARS</span>
           <h2 className="section-title">THE RADIANT STANDARD</h2>
           <p className="section-description">

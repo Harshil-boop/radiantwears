@@ -110,6 +110,52 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   created_at TIMESTAMPTZ  DEFAULT NOW()
 );
 
+-- -----------------------------------------------------------------------------
+--  3.4 products
+--      Central apparel catalog for the Radiant Wardrobe storefront.
+--      Manageable via Admin Panel -> Products.
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS products (
+  id              SERIAL        PRIMARY KEY,
+  product_id      TEXT          UNIQUE NOT NULL,   -- e.g. rw-01, rw-1727718923
+  name            TEXT          NOT NULL,
+  category        TEXT          NOT NULL,          -- outerwear, hoodies, tees, bottoms, knitwear, accessories, etc.
+  product_type    TEXT,                            -- Jacket, Hoodie, T-Shirt, Trouser, etc.
+  description     TEXT,
+  price           NUMERIC(10,2) NOT NULL,
+  original_price  NUMERIC(10,2),                   -- compare-at / MSRP
+  discount_info   TEXT,                            -- e.g. 15% OFF
+  badge           TEXT,                            -- New Season, Hot, Exclusive, Bestseller, Limited Drop, etc.
+  tag             TEXT,                            -- Essential, Bestseller, New Drop, etc.
+  stock           INTEGER       NOT NULL DEFAULT 10,
+  status          TEXT          NOT NULL DEFAULT 'active'
+                                  CHECK (status IN ('active', 'draft', 'in_stock', 'out_of_stock')),
+  sizes           JSONB         NOT NULL DEFAULT '[]'::jsonb,
+  colors          JSONB         NOT NULL DEFAULT '[]'::jsonb,
+  features        JSONB         NOT NULL DEFAULT '[]'::jsonb,
+  care            TEXT,
+  image           TEXT          NOT NULL,
+  secondary_image TEXT,
+  rating          NUMERIC(3,1)  DEFAULT 5.0,
+  reviews_count   INTEGER       DEFAULT 0,
+  featured        BOOLEAN       DEFAULT true,
+  display_order   INTEGER       DEFAULT 0,
+  created_at      TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+  updated_at      TIMESTAMPTZ   NOT NULL DEFAULT NOW()
+);
+
+-- Trigger: keep updated_at current
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger WHERE tgname = 'products_set_updated_at'
+  ) THEN
+    CREATE TRIGGER products_set_updated_at
+    BEFORE UPDATE ON products
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+  END IF;
+END $$;
+
 
 -- =============================================================================
 --  4. INDEXES
@@ -124,6 +170,12 @@ CREATE INDEX IF NOT EXISTS idx_users_role   ON users  (role);
 -- Orders — fast lookup by order_id and sort by date
 CREATE INDEX IF NOT EXISTS idx_orders_order_id   ON orders (order_id);
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at DESC);
+
+-- Products — lookup by product_id, category, status, and sort by date
+CREATE INDEX IF NOT EXISTS idx_products_product_id ON products (product_id);
+CREATE INDEX IF NOT EXISTS idx_products_category   ON products (category);
+CREATE INDEX IF NOT EXISTS idx_products_status     ON products (status);
+CREATE INDEX IF NOT EXISTS idx_products_created_at ON products (created_at DESC);
 
 -- Newsletter — already unique, no extra index needed.
 

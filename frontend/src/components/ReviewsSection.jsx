@@ -17,7 +17,7 @@ export const ReviewsSection = () => {
         </div>
 
         {/* Section Header */}
-        <div className="section-header text-center" style={{ marginTop: '5rem' }}>
+        <div className="section-header section-header--left" style={{ marginTop: '2.5rem' }}>
           <div className="rating-overview-badge badge badge-gold">
             <Star size={14} fill="var(--accent-gold)" color="var(--accent-gold)" />
             <span>4.9 RATED ACROSS 2,400+ PATRONS</span>

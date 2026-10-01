@@ -7,11 +7,7 @@ import {
   Sun, 
   Moon, 
   Menu, 
-  X, 
-  Sparkles, 
-  ChevronDown,
-  Percent,
-  Check
+  X
 } from 'lucide-react';
 import { CURRENCIES } from '../data/products';
 
@@ -31,28 +27,19 @@ export const Navbar = () => {
     setSearchQuery,
     isSearchOpen,
     setIsSearchOpen,
-    setSelectedCategory,
-    addToast
+    setSelectedCategory
   } = useShop();
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [copiedCode, setCopiedCode] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
+      setIsScrolled(window.scrollY > 10);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  const handleCopyPromo = (code) => {
-    navigator.clipboard?.writeText(code);
-    setCopiedCode(true);
-    addToast(`Promo code "${code}" copied to clipboard!`, 'success');
-    setTimeout(() => setCopiedCode(false), 3000);
-  };
 
   const navLinks = [
     { label: 'Collections', href: '#catalog', category: 'all' },
@@ -72,26 +59,7 @@ export const Navbar = () => {
 
   return (
     <header className="navbar-wrapper">
-      {/* Announcement Bar */}
-      <div className="announcement-bar">
-        <div className="announcement-content">
-          <span className="announcement-badge">
-            <Sparkles size={13} /> SUMMER '26 DROP
-          </span>
-          <span className="announcement-text">
-            Complimentary Worldwide Express Delivery on orders over ₹150
-          </span>
-          <button 
-            className="promo-chip"
-            onClick={() => handleCopyPromo('RADIANT15')}
-            title="Click to copy 15% discount code"
-          >
-            <Percent size={12} />
-            <span>CODE: <strong>RADIANT15</strong> (15% OFF)</span>
-            {copiedCode ? <Check size={12} color="var(--accent-emerald)" /> : null}
-          </button>
-        </div>
-      </div>
+
 
       {/* Main Glass Navbar */}
       <nav className={`main-navbar ${isScrolled ? 'navbar-scrolled' : ''}`}>

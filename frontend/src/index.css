@@ -116,6 +116,10 @@ h1, h2, h3, .font-display {
   -webkit-text-fill-color: transparent;
 }
 
+.text-center {
+  text-align: center;
+}
+
 .bg-radiant-gradient {
   background: linear-gradient(135deg, #181820 0%, #0d0d10 100%);
 }

@@ -4,21 +4,21 @@ import { useShop } from '../context/ShopContext';
 import { Sparkles, ArrowRight, Eye, ShoppingBag } from 'lucide-react';
 
 export const Lookbook = () => {
-  const { openProductModal, formatPrice } = useShop();
+  const { openProductModal, formatPrice, products } = useShop();
   const [activeLookIndex, setActiveLookIndex] = useState(0);
   const [hoveredHotspot, setHoveredHotspot] = useState(null);
 
   const currentLook = LOOKBOOK_ITEMS[activeLookIndex];
 
   const getProductForHotspot = (productId) => {
-    return PRODUCTS.find(p => p.id === productId);
+    return (products || []).find(p => p.id === productId) || PRODUCTS.find(p => p.id === productId);
   };
 
   return (
     <section id="lookbook" className="lookbook-section">
       <div className="container">
         {/* Section Header */}
-        <div className="section-header text-center">
+        <div className="section-header section-header--left">
           <span className="section-eyebrow">EDITORIAL VOL. 04</span>
           <h2 className="section-title">SHOP THE LOOKBOOK</h2>
           <p className="section-description">

@@ -1,15 +1,15 @@
 import React from 'react';
-import { CATEGORIES, PRODUCTS } from '../data/products';
+import { CATEGORIES } from '../data/products';
 import { useShop } from '../context/ShopContext';
 
 export const CategoryPills = () => {
-  const { selectedCategory, setSelectedCategory } = useShop();
+  const { selectedCategory, setSelectedCategory, products } = useShop();
 
   const categoriesWithCount = CATEGORIES.map(cat => ({
     ...cat,
     count: cat.id === 'all'
-      ? PRODUCTS.length
-      : PRODUCTS.filter(p => p.category === cat.id).length
+      ? (products || []).length
+      : (products || []).filter(p => p.category === cat.id).length
   }));
 
   return (

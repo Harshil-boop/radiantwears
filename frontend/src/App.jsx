@@ -22,6 +22,7 @@ import { AdminProvider } from './admin/context/AdminContext';
 import AdminLogin from './admin/pages/AdminLogin';
 import AdminLayout from './admin/components/AdminLayout';
 import AdminDashboard from './admin/pages/AdminDashboard';
+import AdminProducts from './admin/pages/AdminProducts';
 import ComingSoon from './admin/pages/ComingSoon';
 
 import './App.css';
@@ -73,7 +74,7 @@ export default function App() {
         {/* /admin-panel/* → Protected layout with sidebar */}
         <Route element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
-          <Route path="products"  element={<ComingSoon title="Products" />} />
+          <Route path="products"  element={<AdminProducts />} />
           <Route path="orders"    element={<ComingSoon title="Orders" />} />
           <Route path="customers" element={<ComingSoon title="Customers" />} />
           <Route path="settings"  element={<ComingSoon title="Settings" />} />

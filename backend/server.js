@@ -4,8 +4,8 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import pool, { initDB } from './db.js';
 import { verifyToken, requireRole } from './middleware/auth.js';
+import { uploadProductImage, rollbackProductImage } from './services/cloudinary.js';
 import {
-  PRODUCTS,
   CATEGORIES,
   CURRENCIES,
   PROMO_CODES,
@@ -20,15 +20,50 @@ const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS
   ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
   : ['http://localhost:5173'];
 
-// Middleware
+// Middleware — supports base64 image uploads during final product submission
 app.use(cors({ origin: ALLOWED_ORIGINS }));
-app.use(express.json());
+app.use(express.json({ limit: '25mb' }));
+app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
 // Logging middleware
 app.use((req, res, next) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
   next();
 });
+
+// --------------------------------------------------------------------------
+// Helper: Map PostgreSQL row to Storefront Product format
+// --------------------------------------------------------------------------
+export function formatProductRow(row) {
+  if (!row) return null;
+  return {
+    id: row.product_id,
+    dbId: row.id,
+    name: row.name,
+    category: row.category,
+    productType: row.product_type || '',
+    description: row.description || '',
+    price: parseFloat(row.price),
+    originalPrice: row.original_price != null ? parseFloat(row.original_price) : null,
+    discountInfo: row.discount_info || '',
+    badge: row.badge || '',
+    tag: row.tag || (row.badge || 'Radiant'),
+    stock: parseInt(row.stock, 10) || 0,
+    status: row.status || 'active',
+    sizes: Array.isArray(row.sizes) ? row.sizes : (typeof row.sizes === 'string' ? JSON.parse(row.sizes) : []),
+    colors: Array.isArray(row.colors) ? row.colors : (typeof row.colors === 'string' ? JSON.parse(row.colors) : []),
+    features: Array.isArray(row.features) ? row.features : (typeof row.features === 'string' ? JSON.parse(row.features) : []),
+    care: row.care || '',
+    image: row.image,
+    secondaryImage: row.secondary_image || '',
+    rating: parseFloat(row.rating != null ? row.rating : 5.0),
+    reviewsCount: parseInt(row.reviews_count, 10) || 0,
+    featured: Boolean(row.featured),
+    displayOrder: parseInt(row.display_order, 10) || 0,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at
+  };
+}
 
 // --------------------------------------------------------------------------
 // API Routes
@@ -44,60 +79,89 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// 2. Get Products (With Category, Search, Price, and Sort filters)
-app.get('/api/products', (req, res) => {
-  const { category, search, maxPrice, sort } = req.query;
+// 2. Get Products (Database-driven with Category, Search, Price, and Sort filters)
+app.get('/api/products', async (req, res) => {
+  try {
+    const { category, search, maxPrice, sort } = req.query;
 
-  let result = [...PRODUCTS];
+    let queryText = 'SELECT * FROM products WHERE status != $1';
+    const params = ['draft'];
 
-  // Category filter
-  if (category && category !== 'all') {
-    result = result.filter(p => p.category.toLowerCase() === category.toLowerCase());
-  }
-
-  // Search filter
-  if (search) {
-    const q = search.toLowerCase();
-    result = result.filter(p => 
-      p.name.toLowerCase().includes(q) ||
-      p.description.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q) ||
-      p.tag.toLowerCase().includes(q)
-    );
-  }
-
-  // Max price filter
-  if (maxPrice) {
-    const priceNum = parseFloat(maxPrice);
-    if (!isNaN(priceNum)) {
-      result = result.filter(p => p.price <= priceNum);
+    // Category filter
+    if (category && category !== 'all') {
+      params.push(category.toLowerCase());
+      queryText += ` AND LOWER(category) = $${params.length}`;
     }
-  }
 
-  // Sorting
-  if (sort === 'price-low') {
-    result.sort((a, b) => a.price - b.price);
-  } else if (sort === 'price-high') {
-    result.sort((a, b) => b.price - a.price);
-  } else if (sort === 'rating') {
-    result.sort((a, b) => b.rating - a.rating);
-  } else if (sort === 'reviews') {
-    result.sort((a, b) => b.reviewsCount - a.reviewsCount);
-  }
+    // Search filter
+    if (search && search.trim()) {
+      params.push(`%${search.trim().toLowerCase()}%`);
+      const searchIdx = params.length;
+      queryText += ` AND (
+        LOWER(name) LIKE $${searchIdx} OR
+        LOWER(COALESCE(description, '')) LIKE $${searchIdx} OR
+        LOWER(COALESCE(product_type, '')) LIKE $${searchIdx} OR
+        LOWER(COALESCE(tag, '')) LIKE $${searchIdx} OR
+        LOWER(category) LIKE $${searchIdx}
+      )`;
+    }
 
-  res.json({
-    count: result.length,
-    products: result
-  });
+    // Max price filter
+    if (maxPrice) {
+      const priceNum = parseFloat(maxPrice);
+      if (!isNaN(priceNum)) {
+        params.push(priceNum);
+        queryText += ` AND price <= $${params.length}`;
+      }
+    }
+
+    // Sorting
+    if (sort === 'price-low') {
+      queryText += ' ORDER BY price ASC, display_order ASC, created_at DESC';
+    } else if (sort === 'price-high') {
+      queryText += ' ORDER BY price DESC, display_order ASC, created_at DESC';
+    } else if (sort === 'rating') {
+      queryText += ' ORDER BY rating DESC, display_order ASC, created_at DESC';
+    } else if (sort === 'reviews') {
+      queryText += ' ORDER BY reviews_count DESC, display_order ASC, created_at DESC';
+    } else {
+      queryText += ' ORDER BY display_order ASC, created_at DESC';
+    }
+
+    const { rows } = await pool.query(queryText, params);
+    const products = rows.map(formatProductRow);
+
+    res.json({
+      count: products.length,
+      products
+    });
+  } catch (err) {
+    console.error('[Database Products Error]', err);
+    res.status(500).json({ error: 'Failed to load products from database.' });
+  }
 });
 
-// 3. Get Single Product
-app.get('/api/products/:id', (req, res) => {
-  const product = PRODUCTS.find(p => p.id === req.params.id);
-  if (!product) {
-    return res.status(404).json({ error: 'Product not found' });
+// 3. Get Single Product (Database-driven)
+app.get('/api/products/:id', async (req, res) => {
+  try {
+    const id = req.params.id;
+    const isNumeric = /^\d+$/.test(id);
+    let result;
+    if (isNumeric) {
+      result = await pool.query('SELECT * FROM products WHERE product_id = $1 OR id = $2 LIMIT 1', [id, parseInt(id, 10)]);
+    } else {
+      result = await pool.query('SELECT * FROM products WHERE product_id = $1 LIMIT 1', [id]);
+    }
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Product not found' });
+    }
+
+    res.json(formatProductRow(result.rows[0]));
+  } catch (err) {
+    console.error('[Single Product Error]', err);
+    res.status(500).json({ error: 'Failed to retrieve product.' });
   }
-  res.json(product);
 });
 
 // 4. Categories & Currencies
@@ -206,36 +270,221 @@ app.post('/api/newsletter', async (req, res) => {
   res.status(200).json({
     success: true,
     message: 'Welcome to the Radiant VIP Atelier!',
-    vipCode: process.env.PROMO_VIPGOLD_DISCOUNT ? 'VIPGOLD' : 'VIPGOLD',
-    discountPercent: parseInt(process.env.PROMO_VIPGOLD_DISCOUNT) || 25
+    vipCode: 'VIPGOLD',
+    discountPercent: 25
   });
 });
 
 // 9. Admin Stats & Orders (protected — admin JWT required)
 app.get('/api/admin/stats', verifyToken, requireRole('admin'), async (req, res) => {
-  const [ordersCount, subscribersCount, revenueResult] = await Promise.all([
-    pool.query('SELECT COUNT(*) AS count FROM orders'),
-    pool.query('SELECT COUNT(*) AS count FROM newsletter_subscribers'),
-    pool.query(`SELECT COALESCE(SUM((totals->>'total')::numeric), 0) AS total FROM orders WHERE status = 'CONFIRMED'`),
-  ]);
+  try {
+    const [ordersCount, subscribersCount, revenueResult, productsCount] = await Promise.all([
+      pool.query('SELECT COUNT(*) AS count FROM orders'),
+      pool.query('SELECT COUNT(*) AS count FROM newsletter_subscribers'),
+      pool.query(`SELECT COALESCE(SUM((totals->>'total')::numeric), 0) AS total FROM orders WHERE status = 'CONFIRMED'`),
+      pool.query('SELECT COUNT(*) AS count FROM products'),
+    ]);
 
-  const { PRODUCTS } = await import('./data/products.js');
-
-  res.json({
-    totalOrders:        parseInt(ordersCount.rows[0].count),
-    totalSubscribers:   parseInt(subscribersCount.rows[0].count),
-    totalProducts:      PRODUCTS.length,
-    estimatedRevenue:   parseFloat(revenueResult.rows[0].total).toFixed(2),
-  });
+    res.json({
+      totalOrders:        parseInt(ordersCount.rows[0].count),
+      totalSubscribers:   parseInt(subscribersCount.rows[0].count),
+      totalProducts:      parseInt(productsCount.rows[0].count),
+      estimatedRevenue:   parseFloat(revenueResult.rows[0].total).toFixed(2),
+    });
+  } catch (err) {
+    console.error('[Admin Stats Error]', err);
+    res.status(500).json({ error: 'Failed to retrieve stats.' });
+  }
 });
 
 app.get('/api/admin/orders', verifyToken, requireRole('admin'), async (req, res) => {
-  const limit = Math.min(parseInt(req.query.limit) || 20, 100);
-  const result = await pool.query(
-    'SELECT order_id, customer, items, totals, status, created_at FROM orders ORDER BY created_at DESC LIMIT $1',
-    [limit]
-  );
-  res.json({ orders: result.rows });
+  try {
+    const limit = Math.min(parseInt(req.query.limit) || 20, 100);
+    const result = await pool.query(
+      'SELECT order_id, customer, items, totals, status, created_at FROM orders ORDER BY created_at DESC LIMIT $1',
+      [limit]
+    );
+    res.json({ orders: result.rows });
+  } catch (err) {
+    console.error('[Admin Orders Error]', err);
+    res.status(500).json({ error: 'Failed to retrieve orders.' });
+  }
+});
+
+// 9.1 Admin Get All Products (Includes drafts & inventory details)
+app.get('/api/admin/products', verifyToken, requireRole('admin'), async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM products ORDER BY created_at DESC');
+    res.json({
+      count: result.rows.length,
+      products: result.rows.map(formatProductRow)
+    });
+  } catch (err) {
+    console.error('[Admin Get Products Error]', err);
+    res.status(500).json({ success: false, message: 'Failed to retrieve products.' });
+  }
+});
+
+// 9.2 Admin Create Product (With Cloudinary upload & Neon DB persistence)
+app.post('/api/admin/products', verifyToken, requireRole('admin'), async (req, res) => {
+  const {
+    name,
+    category,
+    productType,
+    description,
+    price,
+    originalPrice,
+    discountInfo,
+    badge,
+    tag,
+    stock,
+    status,
+    sizes,
+    colors,
+    features,
+    care,
+    image,
+    secondaryImage,
+    displayOrder
+  } = req.body;
+
+  // 1. Validation
+  if (!name || typeof name !== 'string' || !name.trim()) {
+    return res.status(400).json({ success: false, message: 'Product name is required.' });
+  }
+
+  if (!category || typeof category !== 'string' || !category.trim()) {
+    return res.status(400).json({ success: false, message: 'Product category is required.' });
+  }
+
+  const parsedPrice = parseFloat(price);
+  if (isNaN(parsedPrice) || parsedPrice <= 0) {
+    return res.status(400).json({ success: false, message: 'A valid positive price is required.' });
+  }
+
+  if (!image || typeof image !== 'string' || !image.trim()) {
+    return res.status(400).json({ success: false, message: 'A product image is required.' });
+  }
+
+  const parsedOriginalPrice = originalPrice !== undefined && originalPrice !== null && originalPrice !== '' 
+    ? parseFloat(originalPrice) 
+    : null;
+  const parsedStock = stock !== undefined && stock !== null && stock !== '' ? parseInt(stock, 10) : 10;
+  const parsedDisplayOrder = displayOrder ? parseInt(displayOrder, 10) : 0;
+  const safeStatus = ['active', 'draft', 'in_stock', 'out_of_stock'].includes(status) ? status : 'active';
+
+  // Parse arrays
+  let safeSizes = sizes;
+  if (typeof safeSizes === 'string') {
+    try { safeSizes = JSON.parse(safeSizes); } catch { safeSizes = safeSizes.split(',').map(s => s.trim()).filter(Boolean); }
+  }
+  if (!Array.isArray(safeSizes) || safeSizes.length === 0) {
+    safeSizes = ['S', 'M', 'L', 'XL'];
+  }
+
+  let safeColors = colors;
+  if (typeof safeColors === 'string') {
+    try { safeColors = JSON.parse(safeColors); } catch { safeColors = []; }
+  }
+  if (!Array.isArray(safeColors)) {
+    safeColors = [];
+  }
+
+  let safeFeatures = features;
+  if (typeof safeFeatures === 'string') {
+    try { safeFeatures = JSON.parse(safeFeatures); } catch { safeFeatures = safeFeatures.split('\n').map(f => f.trim()).filter(Boolean); }
+  }
+  if (!Array.isArray(safeFeatures)) {
+    safeFeatures = [];
+  }
+
+  // 2. Process image through Cloudinary service (ONLY ON FINAL SUBMIT ACTION)
+  let uploadedImageInfo = null;
+  let secondaryImageInfo = null;
+
+  try {
+    uploadedImageInfo = await uploadProductImage(image, { folder: 'radiantwears/products' });
+    if (secondaryImage && typeof secondaryImage === 'string' && secondaryImage.trim()) {
+      secondaryImageInfo = await uploadProductImage(secondaryImage, { folder: 'radiantwears/products' });
+    }
+  } catch (imgErr) {
+    console.error('[Image Processing Error]', imgErr);
+    return res.status(400).json({
+      success: false,
+      message: `Image upload failed: ${imgErr.message || 'Unable to process image'}`
+    });
+  }
+
+  // 3. Generate unique product identifier
+  const cleanSlug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 16);
+  const randomSuffix = Math.floor(100 + Math.random() * 900);
+  const productId = `rw-${cleanSlug}-${Date.now().toString().slice(-4)}${randomSuffix}`;
+
+  // 4. Save into Neon DB
+  try {
+    const insertQuery = `
+      INSERT INTO products (
+        product_id, name, category, product_type, description,
+        price, original_price, discount_info, badge, tag,
+        stock, status, sizes, colors, features, care,
+        image, secondary_image, display_order
+      ) VALUES (
+        $1, $2, $3, $4, $5,
+        $6, $7, $8, $9, $10,
+        $11, $12, $13, $14, $15, $16,
+        $17, $18, $19
+      )
+      RETURNING *
+    `;
+
+    const values = [
+      productId,
+      name.trim(),
+      category.trim().toLowerCase(),
+      productType?.trim() || '',
+      description?.trim() || '',
+      parsedPrice,
+      parsedOriginalPrice,
+      discountInfo?.trim() || '',
+      badge?.trim() || '',
+      tag?.trim() || (badge?.trim() || 'New Season'),
+      parsedStock,
+      safeStatus,
+      JSON.stringify(safeSizes),
+      JSON.stringify(safeColors),
+      JSON.stringify(safeFeatures),
+      care?.trim() || '',
+      uploadedImageInfo.url,
+      secondaryImageInfo ? secondaryImageInfo.url : (secondaryImage?.trim() || null),
+      parsedDisplayOrder
+    ];
+
+    const result = await pool.query(insertQuery, values);
+    const createdProduct = formatProductRow(result.rows[0]);
+
+    console.log(`[Product Created] ID: ${productId} | Name: "${name}" | Category: ${category}`);
+
+    return res.status(201).json({
+      success: true,
+      message: 'Product created and saved to database successfully.',
+      product: createdProduct
+    });
+  } catch (dbErr) {
+    console.error('[DB Insert Error]', dbErr);
+
+    // Rollback uploaded Cloudinary images to prevent orphaned assets
+    if (uploadedImageInfo?.publicId) {
+      await rollbackProductImage(uploadedImageInfo.publicId);
+    }
+    if (secondaryImageInfo?.publicId) {
+      await rollbackProductImage(secondaryImageInfo.publicId);
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: `Database error while saving product: ${dbErr.message || 'Unknown database error'}`
+    });
+  }
 });
 
 // 10. Admin Login — DB-backed, bcrypt verified, JWT issued
