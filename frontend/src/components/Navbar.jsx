@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
 import { 
   ShoppingBag, 
@@ -7,7 +8,8 @@ import {
   Sun, 
   Moon, 
   Menu, 
-  X
+  X,
+  User
 } from 'lucide-react';
 import { CURRENCIES } from '../data/products';
 
@@ -27,9 +29,11 @@ export const Navbar = () => {
     setSearchQuery,
     isSearchOpen,
     setIsSearchOpen,
-    setSelectedCategory
+    setSelectedCategory,
+    currentUser
   } = useShop();
 
+  const navigate = useNavigate();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -55,6 +59,15 @@ export const Navbar = () => {
       setSelectedCategory(link.category);
     }
     setIsMobileMenuOpen(false);
+  };
+
+  const getInitials = (name) => {
+    if (!name) return 'RW';
+    const parts = name.trim().split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
   };
 
   return (
@@ -169,6 +182,29 @@ export const Navbar = () => {
                 {cartSubtotal > 0 ? formatPrice(cartSubtotal) : 'BAG'}
               </span>
             </button>
+
+            {/* Dynamic Customer Login / Profile Button */}
+            {!currentUser ? (
+              <button 
+                className="nav-auth-btn"
+                onClick={() => navigate('/account?mode=login')}
+                title="Sign in to your Radiant account"
+                aria-label="Account Login"
+              >
+                <User size={16} />
+                <span>LOGIN</span>
+              </button>
+            ) : (
+              <button 
+                className="nav-profile-avatar-btn"
+                onClick={() => navigate('/account')}
+                title={`${currentUser.name} — Atelier Profile`}
+                aria-label="Open Account Profile"
+              >
+                <span className="nav-profile-initials">{getInitials(currentUser.name)}</span>
+                <span className="nav-profile-online-dot" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -240,6 +276,18 @@ export const Navbar = () => {
               >
                 {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
                 {theme === 'dark' ? 'Light Luxury Mode' : 'Obsidian Dark Mode'}
+              </button>
+
+              <button 
+                className="btn btn-primary" 
+                style={{ width: '100%', marginTop: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  navigate(currentUser ? '/account' : '/account?mode=login');
+                }}
+              >
+                <User size={16} />
+                <span>{currentUser ? `PROFILE (${currentUser.name.split(' ')[0]})` : 'SIGN IN / REGISTER'}</span>
               </button>
             </div>
           </div>

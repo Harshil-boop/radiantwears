@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useShop } from '../context/ShopContext';
 import confetti from 'canvas-confetti';
 import { 
@@ -24,7 +24,8 @@ export const CheckoutModal = () => {
     discountAmount,
     shippingCost,
     appliedPromo,
-    formatPrice
+    formatPrice,
+    currentUser
   } = useShop();
 
   const [step, setStep] = useState('form'); // 'form' | 'success'
@@ -42,6 +43,21 @@ export const CheckoutModal = () => {
     cardCvc: '•••',
     paymentMethod: 'card' // 'card' | 'apple' | 'google'
   });
+
+  // Pre-fill user info if logged in
+  useEffect(() => {
+    if (currentUser && isCheckoutOpen) {
+      const parts = (currentUser.name || '').trim().split(' ');
+      const fName = parts[0] || '';
+      const lName = parts.slice(1).join(' ') || '';
+      setFormData(prev => ({
+        ...prev,
+        firstName: fName || prev.firstName,
+        lastName: lName || prev.lastName,
+        email: currentUser.email || prev.email
+      }));
+    }
+  }, [currentUser, isCheckoutOpen]);
 
   const [orderNumber, setOrderNumber] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);

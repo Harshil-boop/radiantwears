@@ -16,6 +16,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { WishlistDrawer } from './components/WishlistDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { ToastContainer } from './components/ToastContainer';
+import AccountPage from './pages/AccountPage';
 
 // ── Admin Panel ───────────────────────────────────────────
 import { AdminProvider } from './admin/context/AdminContext';
@@ -59,6 +60,35 @@ export default function App() {
         element={
           <ShopProvider>
             <StoreFront />
+          </ShopProvider>
+        }
+      />
+
+      {/* ── Dedicated Account / Auth Pages ── */}
+      <Route
+        path="/account"
+        element={
+          <ShopProvider>
+            <AccountPage />
+            <ToastContainer />
+          </ShopProvider>
+        }
+      />
+      <Route
+        path="/login"
+        element={
+          <ShopProvider>
+            <AccountPage />
+            <ToastContainer />
+          </ShopProvider>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <ShopProvider>
+            <AccountPage />
+            <ToastContainer />
           </ShopProvider>
         }
       />

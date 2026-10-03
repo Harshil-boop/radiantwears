@@ -115,6 +115,149 @@ export const ShopProvider = ({ children }) => {
   const [activeModalProduct, setActiveModalProduct] = useState(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
+  // ── Customer Auth State ──────────────────────────────────────────────────
+  const CUSTOMER_USER_KEY  = 'rw_customer_user';
+  const CUSTOMER_TOKEN_KEY = 'rw_customer_token';
+
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const stored = localStorage.getItem(CUSTOMER_USER_KEY);
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [authToken, setAuthToken] = useState(() => {
+    try {
+      return localStorage.getItem(CUSTOMER_TOKEN_KEY) || null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalView, setAuthModalView] = useState('login'); // 'login' | 'register' | 'profile'
+  const [userOrders, setUserOrders] = useState([]);
+  const [isUserLoading, setIsUserLoading] = useState(false);
+
+  // Sync token & profile on mount or token change
+  const fetchUserProfile = useCallback(async (tokenToUse) => {
+    const token = tokenToUse || authToken;
+    if (!token) return;
+
+    try {
+      setIsUserLoading(true);
+      const res = await fetch('/api/auth/me', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem(CUSTOMER_USER_KEY);
+          localStorage.removeItem(CUSTOMER_TOKEN_KEY);
+          setCurrentUser(null);
+          setAuthToken(null);
+          setUserOrders([]);
+        }
+        return;
+      }
+
+      const data = await res.json();
+      if (data.success && data.user) {
+        setCurrentUser(data.user);
+        setUserOrders(data.orders || []);
+        localStorage.setItem(CUSTOMER_USER_KEY, JSON.stringify(data.user));
+      }
+    } catch (err) {
+      console.warn('[ShopContext] Failed to refresh user profile:', err);
+    } finally {
+      setIsUserLoading(false);
+    }
+  }, [authToken]);
+
+  useEffect(() => {
+    if (authToken) {
+      fetchUserProfile(authToken);
+    }
+  }, [authToken, fetchUserProfile]);
+
+  const openAuthModal = useCallback((view = null) => {
+    if (view) {
+      setAuthModalView(view);
+    } else {
+      setAuthModalView(currentUser ? 'profile' : 'login');
+    }
+    setIsAuthModalOpen(true);
+  }, [currentUser]);
+
+  const closeAuthModal = useCallback(() => {
+    setIsAuthModalOpen(false);
+  }, []);
+
+  const customerLogin = useCallback(async (email, password) => {
+    setIsUserLoading(true);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Login failed. Please check your credentials.');
+      }
+
+      localStorage.setItem(CUSTOMER_USER_KEY, JSON.stringify(data.user));
+      localStorage.setItem(CUSTOMER_TOKEN_KEY, data.token);
+      setCurrentUser(data.user);
+      setAuthToken(data.token);
+      addToast(`Welcome back, ${data.user.name}!`, 'success');
+      setAuthModalView('profile');
+      fetchUserProfile(data.token);
+      return data.user;
+    } finally {
+      setIsUserLoading(false);
+    }
+  }, [addToast, fetchUserProfile]);
+
+  const customerRegister = useCallback(async (name, email, password) => {
+    setIsUserLoading(true);
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Registration failed. Please try again.');
+      }
+
+      localStorage.setItem(CUSTOMER_USER_KEY, JSON.stringify(data.user));
+      localStorage.setItem(CUSTOMER_TOKEN_KEY, data.token);
+      setCurrentUser(data.user);
+      setAuthToken(data.token);
+      addToast(`Welcome to Radiant Atelier, ${data.user.name}!`, 'success');
+      setAuthModalView('profile');
+      return data.user;
+    } finally {
+      setIsUserLoading(false);
+    }
+  }, [addToast]);
+
+  const customerLogout = useCallback(() => {
+    localStorage.removeItem(CUSTOMER_USER_KEY);
+    localStorage.removeItem(CUSTOMER_TOKEN_KEY);
+    setCurrentUser(null);
+    setAuthToken(null);
+    setUserOrders([]);
+    setIsAuthModalOpen(false);
+    addToast('You have been signed out.', 'info');
+  }, [addToast]);
+
   // Search & Filters
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -291,7 +434,21 @@ export const ShopProvider = ({ children }) => {
         products,
         productsLoading,
         productsError,
-        refreshProducts
+        refreshProducts,
+        currentUser,
+        authToken,
+        isAuthModalOpen,
+        setIsAuthModalOpen,
+        authModalView,
+        setAuthModalView,
+        openAuthModal,
+        closeAuthModal,
+        customerLogin,
+        customerRegister,
+        customerLogout,
+        userOrders,
+        isUserLoading,
+        fetchUserProfile
       }}
     >
       {children}
