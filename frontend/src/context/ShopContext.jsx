@@ -119,7 +119,7 @@ export const ShopProvider = ({ children }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortOption, setSortOption] = useState('featured');
-  const [maxPriceFilter, setMaxPriceFilter] = useState(400);
+  const [maxPriceFilter, setMaxPriceFilter] = useState(null);
 
   // Cart Actions
   const addToCart = (product, size, color, quantity = 1) => {

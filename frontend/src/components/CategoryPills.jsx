@@ -9,7 +9,7 @@ export const CategoryPills = () => {
     ...cat,
     count: cat.id === 'all'
       ? (products || []).length
-      : (products || []).filter(p => p.category === cat.id).length
+      : (products || []).filter(p => (p.category || '').toLowerCase() === cat.id.toLowerCase()).length
   }));
 
   return (

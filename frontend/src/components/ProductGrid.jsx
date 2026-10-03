@@ -23,11 +23,20 @@ export const ProductGrid = () => {
 
   const allProducts = products || [];
 
+  // Calculate dynamic highest price across catalog (default minimum 1000)
+  const highestCatalogPrice = useMemo(() => {
+    if (!allProducts.length) return 1000;
+    const maxVal = Math.max(...allProducts.map(p => Number(p.price) || 0));
+    return Math.max(Math.ceil(maxVal / 50) * 50, 1000);
+  }, [allProducts]);
+
+  const currentMaxPrice = maxPriceFilter !== null ? maxPriceFilter : highestCatalogPrice;
+
   // Filtered and Sorted Products from Database
   const filteredProducts = useMemo(() => {
     return allProducts.filter(p => {
       // Category Match
-      const matchesCategory = selectedCategory === 'all' || p.category.toLowerCase() === selectedCategory.toLowerCase();
+      const matchesCategory = selectedCategory === 'all' || (p.category || '').toLowerCase() === selectedCategory.toLowerCase();
 
       // Search Query Match
       const matchesSearch = searchQuery
@@ -38,8 +47,8 @@ export const ProductGrid = () => {
           (p.tag || '').toLowerCase().includes(searchQuery.toLowerCase())
         : true;
 
-      // Price Match
-      const matchesPrice = p.price <= maxPriceFilter;
+      // Price Match (show all unless user explicitly dragged/set price filter)
+      const matchesPrice = maxPriceFilter !== null ? Number(p.price) <= maxPriceFilter : true;
 
       return matchesCategory && matchesSearch && matchesPrice;
     }).sort((a, b) => {
@@ -55,7 +64,7 @@ export const ProductGrid = () => {
     setSelectedCategory('all');
     setSearchQuery('');
     setSortOption('featured');
-    setMaxPriceFilter(400);
+    setMaxPriceFilter(null);
   };
 
   return (
@@ -97,15 +106,15 @@ export const ProductGrid = () => {
             <div className="price-slider-group">
               <label htmlFor="price-range" className="slider-label">
                 <span>Max Price:</span>
-                <strong>{formatPrice(maxPriceFilter)}</strong>
+                <strong>{formatPrice(currentMaxPrice)}</strong>
               </label>
               <input
                 id="price-range"
                 type="range"
-                min="50"
-                max="500"
+                min="0"
+                max={highestCatalogPrice}
                 step="10"
-                value={maxPriceFilter}
+                value={currentMaxPrice}
                 onChange={(e) => setMaxPriceFilter(Number(e.target.value))}
                 className="custom-range-slider"
               />
