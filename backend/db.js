@@ -1,5 +1,6 @@
 import pkg from 'pg';
 import bcrypt from 'bcrypt';
+import { PRODUCTS } from './data/products.js';
 
 const { Pool } = pkg;
 
@@ -9,7 +10,7 @@ if (!process.env.DATABASE_URL) {
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false, mode: 'verify-full' }
+  ssl: { rejectUnauthorized: false }
 });
 
 // ---------------------------------------------------------------------------
@@ -59,15 +60,15 @@ export async function initDB() {
   // 2. Orders table
   await pool.query(`
     CREATE TABLE IF NOT EXISTS orders (
-      id                SERIAL PRIMARY KEY,
-      order_id          TEXT UNIQUE NOT NULL,
-      customer          JSONB,
-      items             JSONB NOT NULL,
-      shipping          JSONB,
-      payment           JSONB,
-      totals            JSONB,
-      status            TEXT DEFAULT 'CONFIRMED',
-      created_at        TIMESTAMPTZ DEFAULT NOW(),
+      id                 SERIAL PRIMARY KEY,
+      order_id           TEXT UNIQUE NOT NULL,
+      customer           JSONB,
+      items              JSONB NOT NULL,
+      shipping           JSONB,
+      payment            JSONB,
+      totals             JSONB,
+      status             TEXT DEFAULT 'CONFIRMED',
+      created_at         TIMESTAMPTZ DEFAULT NOW(),
       estimated_delivery TEXT DEFAULT '2-4 Business Days'
     );
   `);
@@ -139,6 +140,9 @@ export async function initDB() {
 
   // Seed the initial admin account (runs once; skipped if email already exists)
   await initAdmin();
+
+  // Seed default products catalog if products table is empty
+  await seedProductsIfEmpty();
 }
 
 // ---------------------------------------------------------------------------
@@ -170,6 +174,57 @@ async function initAdmin() {
   );
 
   console.log(`[DB] Admin account seeded for ${email}`);
+}
+
+// ---------------------------------------------------------------------------
+// Seed default catalog products into PostgreSQL if products table is empty
+// ---------------------------------------------------------------------------
+async function seedProductsIfEmpty() {
+  try {
+    const countRes = await pool.query('SELECT COUNT(*) AS count FROM products');
+    if (parseInt(countRes.rows[0].count, 10) === 0) {
+      console.log('[DB] Products table is empty. Seeding initial catalog from products.js...');
+      for (let i = 0; i < PRODUCTS.length; i++) {
+        const p = PRODUCTS[i];
+        await pool.query(
+          `INSERT INTO products (
+            product_id, name, category, product_type, description,
+            price, original_price, discount_info, badge, tag,
+            stock, status, sizes, colors, features, care,
+            image, secondary_image, rating, reviews_count, featured, display_order
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
+          ON CONFLICT (product_id) DO NOTHING`,
+          [
+            p.id,
+            p.name,
+            p.category,
+            p.productType || '',
+            p.description || '',
+            p.price,
+            p.originalPrice || null,
+            p.discountInfo || '',
+            p.badge || '',
+            p.tag || (p.badge || 'Radiant'),
+            p.stock || 10,
+            'active',
+            JSON.stringify(p.sizes || ['S', 'M', 'L', 'XL']),
+            JSON.stringify(p.colors || []),
+            JSON.stringify(p.features || []),
+            p.care || '',
+            p.image,
+            p.secondaryImage || '',
+            p.rating || 5.0,
+            p.reviewsCount || 0,
+            p.featured !== undefined ? p.featured : true,
+            i
+          ]
+        );
+      }
+      console.log('[DB] Initial catalog seeded into PostgreSQL successfully.');
+    }
+  } catch (err) {
+    console.warn('[DB Products Seed Error]', err.message);
+  }
 }
 
 export default pool;
