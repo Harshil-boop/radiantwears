@@ -48,6 +48,16 @@ export const ShopProvider = ({ children }) => {
     localStorage.setItem('rw_theme', theme);
   }, [theme]);
 
+  // Chroma RGB Gaming Theme State
+  const [chromaMode, setChromaMode] = useState(() => {
+    return localStorage.getItem('rw_chroma') || 'cyan'; // 'cyan' | 'green' | 'purple' | 'red' | 'spectrum'
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-chroma', chromaMode);
+    localStorage.setItem('rw_chroma', chromaMode);
+  }, [chromaMode]);
+
   const toggleTheme = () => {
     setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
   };
@@ -448,7 +458,9 @@ export const ShopProvider = ({ children }) => {
         customerLogout,
         userOrders,
         isUserLoading,
-        fetchUserProfile
+        fetchUserProfile,
+        chromaMode,
+        setChromaMode
       }}
     >
       {children}

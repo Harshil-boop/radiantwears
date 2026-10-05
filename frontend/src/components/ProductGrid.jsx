@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useShop } from '../context/ShopContext';
 import { ProductCard } from './ProductCard';
 import { CategoryPills } from './CategoryPills';
-import { ArrowUpDown, Search, RotateCcw, Sparkles, RefreshCw, PackageOpen } from 'lucide-react';
+import { ArrowUpDown, Search, RotateCcw, Sparkles, RefreshCw, PackageOpen, LayoutGrid, Grid3X3, Zap, Flame } from 'lucide-react';
 
 export const ProductGrid = () => {
   const {
@@ -20,6 +20,9 @@ export const ProductGrid = () => {
     productsError,
     refreshProducts
   } = useShop();
+
+  const [viewMode, setViewMode] = useState('tactical'); // 'tactical' (4 cols) or 'showcase' (2 cols)
+  const [quickBadge, setQuickBadge] = useState('all');
 
   const allProducts = products || [];
 
@@ -47,40 +50,79 @@ export const ProductGrid = () => {
           (p.tag || '').toLowerCase().includes(searchQuery.toLowerCase())
         : true;
 
-      // Price Match (show all unless user explicitly dragged/set price filter)
+      // Price Match
       const matchesPrice = maxPriceFilter !== null ? Number(p.price) <= maxPriceFilter : true;
 
-      return matchesCategory && matchesSearch && matchesPrice;
+      // Quick Badge Filter
+      let matchesBadge = true;
+      if (quickBadge === 'limited') matchesBadge = (p.badge || '').toLowerCase().includes('limited');
+      if (quickBadge === 'new') matchesBadge = (p.badge || '').toLowerCase().includes('new');
+      if (quickBadge === 'under150') matchesBadge = Number(p.price) <= 150;
+
+      return matchesCategory && matchesSearch && matchesPrice && matchesBadge;
     }).sort((a, b) => {
       if (sortOption === 'price-low') return a.price - b.price;
       if (sortOption === 'price-high') return b.price - a.price;
       if (sortOption === 'rating') return (b.rating || 5) - (a.rating || 5);
       if (sortOption === 'reviews') return (b.reviewsCount || 0) - (a.reviewsCount || 0);
-      return 0; // Default ordering
+      return 0;
     });
-  }, [allProducts, selectedCategory, searchQuery, sortOption, maxPriceFilter]);
+  }, [allProducts, selectedCategory, searchQuery, sortOption, maxPriceFilter, quickBadge]);
 
   const handleResetFilters = () => {
     setSelectedCategory('all');
     setSearchQuery('');
     setSortOption('featured');
     setMaxPriceFilter(null);
+    setQuickBadge('all');
   };
 
   return (
-    <section id="catalog" className="catalog-section">
-      <div className="container">
+    <section id="catalog" className="catalog-section full-screen-catalog">
+      <div className="catalog-full-container">
         {/* Section Header */}
         <div className="section-header section-header--left">
-          <span className="section-eyebrow">CURATED SILHOUETTES</span>
-          <h2 className="section-title">THE RADIANT WARDROBE</h2>
+          <span className="section-eyebrow">INVENTORY PROTOCOL // TOURNAMENT LOADOUT</span>
+          <h2 className="section-title">GAMING ARSENAL // LOOT DROPS</h2>
           <p className="section-description">
-            Explore meticulously tailored streetwear garments built from organic heavyweight textiles, technical weatherproof membranes, and architectural cuts.
+            High-performance esports streetwear engineered with CoolMax anti-sweat weave, reactive Chroma RGB fiber optics, and tournament cuts.
           </p>
         </div>
 
         {/* Category Pills */}
         <CategoryPills />
+
+        {/* Quick Filter Tag Chips Bar */}
+        <div className="quick-filter-strip">
+          <span className="strip-title">FILTER LOOT:</span>
+          <button 
+            className={`quick-tag-chip ${quickBadge === 'all' ? 'active' : ''}`}
+            onClick={() => setQuickBadge('all')}
+          >
+            <span>ALL GEAR</span>
+          </button>
+          <button 
+            className={`quick-tag-chip ${quickBadge === 'limited' ? 'active' : ''}`}
+            onClick={() => setQuickBadge('limited')}
+          >
+            <Flame size={12} />
+            <span>LEGENDARY DROPS</span>
+          </button>
+          <button 
+            className={`quick-tag-chip ${quickBadge === 'new' ? 'active' : ''}`}
+            onClick={() => setQuickBadge('new')}
+          >
+            <Sparkles size={12} />
+            <span>MYTHIC RELEASES</span>
+          </button>
+          <button 
+            className={`quick-tag-chip ${quickBadge === 'under150' ? 'active' : ''}`}
+            onClick={() => setQuickBadge('under150')}
+          >
+            <Zap size={12} />
+            <span>STARTER LOOT [UNDER $150]</span>
+          </button>
+        </div>
 
         {/* Filters & Sorting Controls Bar */}
         <div className="catalog-controls-bar glass-card">
@@ -90,7 +132,7 @@ export const ProductGrid = () => {
               {productsLoading ? '—' : filteredProducts.length}
             </span>
             <span className="count-label">
-              {filteredProducts.length === 1 ? 'Piece Available' : 'Pieces Available'}
+              {filteredProducts.length === 1 ? 'Item in Loadout' : 'Items in Loadout'}
             </span>
             {searchQuery && (
               <span className="search-tag-pill">
@@ -98,10 +140,38 @@ export const ProductGrid = () => {
                 <button onClick={() => setSearchQuery('')} className="remove-tag-btn">×</button>
               </span>
             )}
+            {quickBadge !== 'all' && (
+              <span className="search-tag-pill">
+                Tag: {quickBadge.toUpperCase()}
+                <button onClick={() => setQuickBadge('all')} className="remove-tag-btn">×</button>
+              </span>
+            )}
           </div>
 
-          {/* Right Controls */}
+          {/* Right Controls: View Mode, Slider & Sort */}
           <div className="controls-right-group">
+            {/* View Mode Toggle */}
+            <div className="view-mode-toggle-group">
+              <button 
+                className={`view-toggle-btn ${viewMode === 'tactical' ? 'active' : ''}`}
+                onClick={() => setViewMode('tactical')}
+                title="Tactical Grid View (Compact)"
+                aria-label="Tactical Grid View"
+              >
+                <Grid3X3 size={16} />
+                <span>4-COL</span>
+              </button>
+              <button 
+                className={`view-toggle-btn ${viewMode === 'showcase' ? 'active' : ''}`}
+                onClick={() => setViewMode('showcase')}
+                title="Showcase View (Large)"
+                aria-label="Showcase View"
+              >
+                <LayoutGrid size={16} />
+                <span>2-COL</span>
+              </button>
+            </div>
+
             {/* Price Filter Slider */}
             <div className="price-slider-group">
               <label htmlFor="price-range" className="slider-label">
@@ -183,8 +253,8 @@ export const ProductGrid = () => {
             </button>
           </div>
         ) : filteredProducts.length > 0 ? (
-          /* Products Grid */
-          <div className="products-grid">
+          /* Products Grid with dynamic View Mode */
+          <div className={`products-grid ${viewMode === 'showcase' ? 'products-grid-showcase' : 'products-grid-tactical'}`}>
             {filteredProducts.map(product => (
               <ProductCard key={product.id || product.dbId} product={product} />
             ))}

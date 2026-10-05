@@ -9,7 +9,8 @@ import {
   Moon, 
   Menu, 
   X,
-  User
+  User,
+  Zap
 } from 'lucide-react';
 import { CURRENCIES } from '../data/products';
 
@@ -46,12 +47,12 @@ export const Navbar = () => {
   }, []);
 
   const navLinks = [
-    { label: 'Collections', href: '#catalog', category: 'all' },
+    { label: 'Loadouts', href: '#catalog', category: 'all' },
     { label: 'Outerwear', href: '#catalog', category: 'outerwear' },
     { label: 'Hoodies', href: '#catalog', category: 'hoodies' },
-    { label: 'Lookbook', href: '#lookbook' },
-    { label: 'Sustainability', href: '#sustainability' },
-    { label: 'Reviews', href: '#reviews' }
+    { label: 'Battlefield', href: '#lookbook' },
+    { label: 'Hardware Specs', href: '#sustainability' },
+    { label: 'Clan Logs', href: '#reviews' }
   ];
 
   const handleNavClick = (link) => {
@@ -109,7 +110,7 @@ export const Navbar = () => {
                 className="nav-link"
                 onClick={() => handleNavClick(link)}
               >
-                {link.label}
+                <span>{link.label}</span>
               </a>
             ))}
           </div>
@@ -293,6 +294,36 @@ export const Navbar = () => {
           </div>
         )}
       </nav>
+
+      {/* Mobile Sticky Gaming HUD Dock */}
+      <div className="mobile-cyber-dock">
+        <a href="#catalog" className="dock-item" onClick={() => setSelectedCategory('all')}>
+          <Zap size={18} />
+          <span>LOADOUT</span>
+        </a>
+        <button className="dock-item" onClick={() => setIsSearchOpen(true)} aria-label="Search">
+          <Search size={18} />
+          <span>RADAR</span>
+        </button>
+        <button className="dock-item" onClick={() => setIsWishlistOpen(true)} aria-label="Wishlist">
+          <div className="dock-icon-wrap">
+            <Heart size={18} />
+            {wishlist.length > 0 && <span className="dock-badge">{wishlist.length}</span>}
+          </div>
+          <span>QUESTS</span>
+        </button>
+        <button className="dock-item dock-item-cart" onClick={() => setIsCartOpen(true)} aria-label="Shopping Bag">
+          <div className="dock-icon-wrap">
+            <ShoppingBag size={18} />
+            {cartItemCount > 0 && <span className="dock-badge dock-badge-cart">{cartItemCount}</span>}
+          </div>
+          <span>INVENTORY</span>
+        </button>
+        <button className="dock-item" onClick={() => navigate(currentUser ? '/account' : '/account?mode=login')} aria-label="Account">
+          <User size={18} />
+          <span>{currentUser ? 'PLAYER' : 'LOGIN'}</span>
+        </button>
+      </div>
     </header>
   );
 };

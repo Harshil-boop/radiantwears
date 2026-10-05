@@ -35,21 +35,21 @@ export const Newsletter = () => {
           
           <div className="newsletter-content">
             <span className="newsletter-eyebrow">
-              <Sparkles size={14} /> VIP ATELIER ACCESS
+              <Sparkles size={14} /> VIP CLAN PASS // 25% XP BONUS
             </span>
             <h2 className="newsletter-title">
-              BE FIRST FOR THE NEXT <span className="text-radiant-gold">LIMITED DROP</span>
+              UNLOCK EXCLUSIVE <span className="text-radiant-gold">LOOT CRATE DROPS</span>
             </h2>
             <p className="newsletter-desc">
-              Join 25,000+ members worldwide. Receive private lookbook previews, member-only secret drops, and an immediate <strong>25% VIP gift</strong> for your first order.
+              Join 25,000+ pro gamers worldwide. Receive early tournament drop notifications, member-only clan sales, and an immediate <strong>25% VIP gift</strong> for your first loadout.
             </p>
 
             {subscribed ? (
               <div className="newsletter-success-box glass-card animate-fade-in">
                 <Check size={24} color="var(--accent-emerald)" />
                 <div>
-                  <strong>YOU ARE OFFICIALLY ON THE VIP ROSTER</strong>
-                  <p>Your 25% welcome gift code is: <code className="vip-code">VIPGOLD</code></p>
+                  <strong>YOU HAVE UNLOCKED THE VIP CLAN PASS</strong>
+                  <p>Your 25% loot discount code is: <code className="vip-code">CLANVIP25</code></p>
                 </div>
               </div>
             ) : (

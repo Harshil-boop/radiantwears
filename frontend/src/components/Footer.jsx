@@ -93,13 +93,21 @@ export const Footer = () => {
         {/* Bottom Bar */}
         <div className="footer-bottom-bar">
           <div className="copyright-group">
-            <span>© {new Date().getFullYear()} RADIANT WEARS INC. ALL RIGHTS RESERVED.</span>
+            <span>© {new Date().getFullYear()} RADIANT WEARS INC. // ARCHIVE DEPLOYMENT // ALL RIGHTS RESERVED.</span>
+            <div className="telemetry-bar">
+              <span className="telemetry-dot"></span>
+              <span>GRID-NET: ACTIVE</span>
+              <span>·</span>
+              <span>LATENCY: 14MS</span>
+              <span>·</span>
+              <span>SYNC-RATE: 99.8%</span>
+            </div>
             <div className="legal-links">
-              <a href="#">Privacy Policy</a>
+              <a href="#">Privacy Protocol</a>
               <span>·</span>
-              <a href="#">Terms of Service</a>
+              <a href="#">Terms of Engagement</a>
               <span>·</span>
-              <a href="#">Accessibility</a>
+              <a href="#">Pilot Directives</a>
             </div>
           </div>
 

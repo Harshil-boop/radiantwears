@@ -19,10 +19,10 @@ export const Lookbook = () => {
       <div className="container">
         {/* Section Header */}
         <div className="section-header section-header--left">
-          <span className="section-eyebrow">EDITORIAL VOL. 04</span>
-          <h2 className="section-title">SHOP THE LOOKBOOK</h2>
+          <span className="section-eyebrow">BATTLEFIELD DOSSIER // MAP: CYBER ARENA</span>
+          <h2 className="section-title">WARZONE LOADOUT SHOWCASE</h2>
           <p className="section-description">
-            Experience our vision of modern luxury. Hover or tap the interactive radiant pins on any look to discover and acquire the exact pieces styled by our creative atelier.
+            Interactive gaming gear loadout. Click or hover the glowing RGB coordinates to inspect item stats and equip them into your inventory.
           </p>
         </div>
 

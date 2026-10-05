@@ -31,11 +31,20 @@ export const ProductCard = ({ product }) => {
 
   return (
     <div 
-      className="product-card glass-card"
+      className="product-card glass-card mecha-product-card"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={() => openProductModal(product)}
     >
+      {/* Mecha Cyber Corner Accents */}
+      <div className="card-cyber-corner corner-tl"></div>
+      <div className="card-cyber-corner corner-tr"></div>
+      <div className="card-cyber-corner corner-bl"></div>
+      <div className="card-cyber-corner corner-br"></div>
+
+      {/* Holographic Laser Shimmer Strip */}
+      <div className="card-laser-shimmer"></div>
+
       {/* Image Container */}
       <div className="product-image-wrap">
         <img 
@@ -45,15 +54,18 @@ export const ProductCard = ({ product }) => {
           loading="lazy"
         />
 
+        {/* Dynamic Holographic Scanline Overlay on Image */}
+        <div className="card-img-scanline"></div>
+
         {/* Badges */}
         <div className="product-badge-group">
           {product.badge && (
             <span className={`badge ${product.badge === 'Limited Drop' ? 'badge-gold' : product.badge === 'New Season' ? 'badge-new' : 'badge-sale'}`}>
-              {product.badge}
+              {product.badge === 'Limited Drop' ? 'LEGENDARY LOOT' : product.badge === 'New Season' ? 'MYTHIC DROP' : product.badge}
             </span>
           )}
           {product.stock <= 4 && (
-            <span className="stock-alert-badge">Only {product.stock} Left</span>
+            <span className="stock-alert-badge">⚠ LOW STOCK [ONLY {product.stock} LEFT]</span>
           )}
         </div>
 
@@ -77,8 +89,8 @@ export const ProductCard = ({ product }) => {
               e.stopPropagation();
               openProductModal(product);
             }}
-            title="Quick View Details"
-            aria-label="Quick View"
+            title="Inspect Gear Stats"
+            aria-label="Inspect Gear"
           >
             <Eye size={16} />
           </button>
@@ -93,12 +105,12 @@ export const ProductCard = ({ product }) => {
             {justAdded ? (
               <>
                 <Check size={16} />
-                <span>ADDED TO BAG</span>
+                <span>EQUIPPED IN INVENTORY</span>
               </>
             ) : (
               <>
                 <ShoppingBag size={16} />
-                <span>QUICK ADD</span>
+                <span>EQUIP GEAR</span>
               </>
             )}
           </button>
@@ -109,7 +121,10 @@ export const ProductCard = ({ product }) => {
       <div className="product-info-wrap">
         {/* Rating & Tag */}
         <div className="product-meta-row">
-          <span className="product-tag-text">{product.tag}</span>
+          <span className="product-tag-text">
+            <span className="mecha-dot"></span>
+            {product.tag}
+          </span>
           <div className="product-rating">
             <Star size={13} fill="var(--accent-gold)" color="var(--accent-gold)" />
             <span>{product.rating}</span>
@@ -119,6 +134,7 @@ export const ProductCard = ({ product }) => {
 
         {/* Name */}
         <h3 className="product-title">{product.name}</h3>
+        <div className="mecha-code-sub">SLOT 0{product.id || '1'} // ESPORTS ARMOR</div>
 
         {/* Color Swatches */}
         {product.colors && product.colors.length > 0 && (
