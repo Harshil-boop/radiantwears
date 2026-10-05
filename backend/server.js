@@ -84,8 +84,8 @@ app.get('/api/products', async (req, res) => {
   try {
     const { category, search, maxPrice, sort } = req.query;
 
-    let queryText = 'SELECT * FROM products WHERE status != $1';
-    const params = ['draft'];
+    let queryText = 'SELECT * FROM products WHERE status NOT IN ($1, $2) AND COALESCE(is_deleted, false) = FALSE';
+    const params = ['draft', 'deleted'];
 
     // Category filter
     if (category && category !== 'all') {
@@ -314,7 +314,10 @@ app.get('/api/admin/orders', verifyToken, requireRole('admin'), async (req, res)
 // 9.1 Admin Get All Products (Includes drafts & inventory details)
 app.get('/api/admin/products', verifyToken, requireRole('admin'), async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM products ORDER BY created_at DESC');
+    const result = await pool.query(
+      'SELECT * FROM products WHERE COALESCE(is_deleted, false) = FALSE AND status != $1 ORDER BY created_at DESC',
+      ['deleted']
+    );
     res.json({
       count: result.rows.length,
       products: result.rows.map(formatProductRow)
@@ -322,6 +325,23 @@ app.get('/api/admin/products', verifyToken, requireRole('admin'), async (req, re
   } catch (err) {
     console.error('[Admin Get Products Error]', err);
     res.status(500).json({ success: false, message: 'Failed to retrieve products.' });
+  }
+});
+
+// 9.1b Admin Get Deleted Products
+app.get('/api/admin/products/deleted', verifyToken, requireRole('admin'), async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT * FROM products WHERE is_deleted = TRUE OR status = $1 ORDER BY updated_at DESC',
+      ['deleted']
+    );
+    res.json({
+      count: result.rows.length,
+      products: result.rows.map(formatProductRow)
+    });
+  } catch (err) {
+    console.error('[Admin Get Deleted Products Error]', err);
+    res.status(500).json({ success: false, message: 'Failed to retrieve deleted products.' });
   }
 });
 
@@ -484,6 +504,197 @@ app.post('/api/admin/products', verifyToken, requireRole('admin'), async (req, r
       success: false,
       message: `Database error while saving product: ${dbErr.message || 'Unknown database error'}`
     });
+  }
+});
+
+// 9.3 Admin Delete Product (Soft delete to Deleted Products, or permanent)
+app.delete('/api/admin/products/:id', verifyToken, requireRole('admin'), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const permanent = req.query.permanent === 'true';
+
+    let result;
+    if (permanent) {
+      result = await pool.query(
+        'DELETE FROM products WHERE product_id = $1 OR id::text = $1 RETURNING *',
+        [id]
+      );
+    } else {
+      result = await pool.query(
+        `UPDATE products SET
+          is_deleted = TRUE,
+          status = 'deleted',
+          updated_at = NOW()
+        WHERE product_id = $1 OR id::text = $1
+        RETURNING *`,
+        [id]
+      );
+    }
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ success: false, message: 'Product not found.' });
+    }
+
+    console.log(`[Product ${permanent ? 'Permanently Deleted' : 'Soft Deleted'}] ID: ${id}`);
+    res.json({
+      success: true,
+      message: `Product "${result.rows[0].name}" has been ${permanent ? 'permanently removed' : 'moved to Deleted Products'}.`,
+      product: formatProductRow(result.rows[0])
+    });
+  } catch (err) {
+    console.error('[Admin Delete Product Error]', err);
+    res.status(500).json({ success: false, message: 'Failed to delete product.' });
+  }
+});
+
+// 9.5 Admin Repost Deleted Product
+app.post('/api/admin/products/:id/repost', verifyToken, requireRole('admin'), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query(
+      `UPDATE products SET
+        is_deleted = FALSE,
+        status = 'active',
+        updated_at = NOW()
+      WHERE product_id = $1 OR id::text = $1
+      RETURNING *`,
+      [id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ success: false, message: 'Product not found.' });
+    }
+
+    console.log(`[Product Reposted] ID: ${id}`);
+    res.json({
+      success: true,
+      message: `Product "${result.rows[0].name}" has been reposted to the catalog.`,
+      product: formatProductRow(result.rows[0])
+    });
+  } catch (err) {
+    console.error('[Admin Repost Product Error]', err);
+    res.status(500).json({ success: false, message: 'Failed to repost product.' });
+  }
+});
+
+// 9.4 Admin Update Product
+app.put('/api/admin/products/:id', verifyToken, requireRole('admin'), async (req, res) => {
+  try {
+    const { id } = req.params;
+    const {
+      name,
+      category,
+      productType,
+      description,
+      price,
+      originalPrice,
+      discountInfo,
+      badge,
+      tag,
+      stock,
+      status,
+      sizes,
+      colors,
+      features,
+      care,
+      image,
+      secondaryImage,
+      displayOrder
+    } = req.body;
+
+    const existingRes = await pool.query(
+      'SELECT * FROM products WHERE product_id = $1 OR id::text = $1',
+      [id]
+    );
+
+    if (existingRes.rowCount === 0) {
+      return res.status(404).json({ success: false, message: 'Product not found.' });
+    }
+
+    const existing = existingRes.rows[0];
+
+    let finalImageUrl = existing.image;
+    if (image && image.startsWith('data:')) {
+      try {
+        const uploaded = await uploadProductImage(image, { folder: 'radiantwears/products' });
+        finalImageUrl = uploaded.url;
+      } catch (e) {
+        console.error('[Update Image Error]', e);
+      }
+    } else if (image) {
+      finalImageUrl = image;
+    }
+
+    let finalSecondaryImageUrl = existing.secondary_image;
+    if (secondaryImage && secondaryImage.startsWith('data:')) {
+      try {
+        const uploadedSec = await uploadProductImage(secondaryImage, { folder: 'radiantwears/products' });
+        finalSecondaryImageUrl = uploadedSec.url;
+      } catch (e) {
+        console.error('[Update Secondary Image Error]', e);
+      }
+    } else if (secondaryImage !== undefined) {
+      finalSecondaryImageUrl = secondaryImage || null;
+    }
+
+    const updateQuery = `
+      UPDATE products SET
+        name = COALESCE($1, name),
+        category = COALESCE($2, category),
+        product_type = COALESCE($3, product_type),
+        description = COALESCE($4, description),
+        price = COALESCE($5, price),
+        original_price = $6,
+        discount_info = COALESCE($7, discount_info),
+        badge = COALESCE($8, badge),
+        tag = COALESCE($9, tag),
+        stock = COALESCE($10, stock),
+        status = COALESCE($11, status),
+        sizes = COALESCE($12, sizes),
+        colors = COALESCE($13, colors),
+        features = COALESCE($14, features),
+        care = COALESCE($15, care),
+        image = COALESCE($16, image),
+        secondary_image = $17,
+        display_order = COALESCE($18, display_order),
+        updated_at = NOW()
+      WHERE product_id = $19 OR id::text = $19
+      RETURNING *
+    `;
+
+    const values = [
+      name ? name.trim() : null,
+      category ? category.trim().toLowerCase() : null,
+      productType ? productType.trim() : null,
+      description !== undefined ? description.trim() : null,
+      price ? parseFloat(price) : null,
+      originalPrice ? parseFloat(originalPrice) : null,
+      discountInfo !== undefined ? discountInfo.trim() : null,
+      badge !== undefined ? badge.trim() : null,
+      tag !== undefined ? tag.trim() : null,
+      stock !== undefined ? parseInt(stock, 10) : null,
+      status || null,
+      sizes ? JSON.stringify(sizes) : null,
+      colors ? JSON.stringify(colors) : null,
+      features ? JSON.stringify(features) : null,
+      care !== undefined ? care.trim() : null,
+      finalImageUrl,
+      finalSecondaryImageUrl,
+      displayOrder !== undefined ? parseInt(displayOrder, 10) : null,
+      id
+    ];
+
+    const result = await pool.query(updateQuery, values);
+    const updatedProduct = formatProductRow(result.rows[0]);
+
+    res.json({
+      success: true,
+      message: 'Product updated successfully.',
+      product: updatedProduct
+    });
+  } catch (err) {
+    console.error('[Admin Update Product Error]', err);
+    res.status(500).json({ success: false, message: 'Failed to update product.' });
   }
 });
 

@@ -207,6 +207,7 @@
   font-weight: 900;
   background: var(--gradient-vapor);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   letter-spacing: 0.12em;
   text-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
@@ -428,6 +429,7 @@
 .radiant-app .hero-neon-gradient {
   background: var(--gradient-vapor);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   display: inline-block;
   text-shadow: 0 0 35px rgba(255, 42, 133, 0.45);

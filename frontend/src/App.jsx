@@ -24,6 +24,7 @@ import AdminLogin from './admin/pages/AdminLogin';
 import AdminLayout from './admin/components/AdminLayout';
 import AdminDashboard from './admin/pages/AdminDashboard';
 import AdminProducts from './admin/pages/AdminProducts';
+import AdminDeletedProducts from './admin/pages/AdminDeletedProducts';
 import ComingSoon from './admin/pages/ComingSoon';
 
 import './App.css';
@@ -108,6 +109,7 @@ export default function App() {
           <Route path="orders"    element={<ComingSoon title="Orders" />} />
           <Route path="customers" element={<ComingSoon title="Customers" />} />
           <Route path="settings"  element={<ComingSoon title="Settings" />} />
+          <Route path="deleted-products" element={<AdminDeletedProducts />} />
         </Route>
 
         {/* Unknown admin sub-routes → back to login */}

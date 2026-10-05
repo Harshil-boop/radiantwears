@@ -113,6 +113,7 @@ h1, h2, h3, .font-display {
 .text-radiant-gold {
   background: linear-gradient(135deg, #fff2cc 0%, var(--accent-gold) 50%, #b8862d 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 

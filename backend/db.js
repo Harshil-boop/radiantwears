@@ -128,6 +128,12 @@ export async function initDB() {
     END $$;
   `);
 
+  // Products migration: add is_deleted column if not exists
+  await pool.query(`
+    ALTER TABLE products ADD COLUMN IF NOT EXISTS is_deleted BOOLEAN DEFAULT FALSE;
+    CREATE INDEX IF NOT EXISTS idx_products_is_deleted ON products (is_deleted);
+  `);
+
   // Products indexes
   await pool.query(`
     CREATE INDEX IF NOT EXISTS idx_products_product_id ON products (product_id);

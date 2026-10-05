@@ -7,20 +7,23 @@ import {
   ShoppingCart,
   Users,
   Settings,
+  Trash2,
   LogOut,
   Menu,
   X,
   Sparkles,
   ChevronRight,
+  ArrowLeft,
 } from 'lucide-react';
 import './AdminLayout.css';
 
 const NAV_ITEMS = [
-  { to: '/admin-panel/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/admin-panel/products',  icon: Package,         label: 'Products'  },
-  { to: '/admin-panel/orders',    icon: ShoppingCart,    label: 'Orders'    },
-  { to: '/admin-panel/customers', icon: Users,           label: 'Customers' },
-  { to: '/admin-panel/settings',  icon: Settings,        label: 'Settings'  },
+  { to: '/admin-panel/dashboard',        icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/admin-panel/products',         icon: Package,         label: 'Products'  },
+  { to: '/admin-panel/orders',           icon: ShoppingCart,    label: 'Orders'    },
+  { to: '/admin-panel/customers',        icon: Users,           label: 'Customers' },
+  { to: '/admin-panel/settings',         icon: Settings,        label: 'Settings'  },
+  { to: '/admin-panel/deleted-products', icon: Trash2,          label: 'Deleted Products' },
 ];
 
 export default function AdminLayout() {
@@ -36,6 +39,14 @@ export default function AdminLayout() {
   const handleLogout = () => {
     logout();
     navigate('/admin-panel', { replace: true });
+  };
+
+  const handleBack = () => {
+    if (window.history.state && window.history.state.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/admin-panel/dashboard');
+    }
   };
 
   const closeSidebar = () => setSidebarOpen(false);
@@ -96,9 +107,21 @@ export default function AdminLayout() {
       <div className="admin-main">
         {/* Top bar */}
         <header className="admin-topbar">
-          <div className="admin-topbar-title">
-            <Sparkles size={16} strokeWidth={1.5} />
-            <span>Radiant Wears Admin</span>
+          <div className="admin-topbar-left">
+            <button
+              type="button"
+              className="admin-back-btn"
+              onClick={handleBack}
+              title="Go back to last visited page"
+              aria-label="Back"
+            >
+              <ArrowLeft size={15} />
+              <span>Back</span>
+            </button>
+            <div className="admin-topbar-title">
+              <Sparkles size={16} strokeWidth={1.5} />
+              <span>Radiant Wears Admin</span>
+            </div>
           </div>
           <button
             className="admin-topbar-menu"

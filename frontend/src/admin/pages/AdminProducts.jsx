@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAdmin } from '../context/AdminContext';
 import {
   Package,
@@ -17,7 +19,14 @@ import {
   Check,
   Eye,
   Sliders,
-  ListFilter
+  ListFilter,
+  Pencil,
+  Trash2,
+  AlertTriangle,
+  Search,
+  Filter,
+  ArrowUpDown,
+  RotateCcw
 } from 'lucide-react';
 import './AdminProducts.css';
 
@@ -80,6 +89,7 @@ const INITIAL_FORM_STATE = {
 
 export default function AdminProducts() {
   const { authFetch } = useAdmin();
+  const navigate = useNavigate();
 
   // Tab State: 'list' (default) | 'create'
   const [activeTab, setActiveTab] = useState('list');
@@ -100,12 +110,48 @@ export default function AdminProducts() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [successTitle, setSuccessTitle] = useState('Piece Successfully Created!');
   const [createdProduct, setCreatedProduct] = useState(null);
+
+  // Auto-dismiss success banner after 3 seconds
+  useEffect(() => {
+    if (!successMessage) return;
+    const timer = setTimeout(() => {
+      setSuccessMessage('');
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [successMessage]);
+
+  // Auto-dismiss error banner after 4 seconds
+  useEffect(() => {
+    if (!errorMessage) return;
+    const timer = setTimeout(() => {
+      setErrorMessage('');
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [errorMessage]);
 
   // Catalog Products State
   const [productsList, setProductsList] = useState([]);
   const [loadingList, setLoadingList] = useState(false);
   const [listError, setListError] = useState('');
+
+  // Search & Filter State
+  const [searchTerm, setSearchTerm] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [stockFilter, setStockFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('newest');
+
+  // Selected product for "View Details" modal
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [modalActiveImage, setModalActiveImage] = useState('');
+
+  // Product queued for deletion (disclaimer modal)
+  const [productToDelete, setProductToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // Product being edited (null = new product)
+  const [editingProduct, setEditingProduct] = useState(null);
 
   // Fetch products from database
   const fetchProductsList = async () => {
@@ -126,6 +172,76 @@ export default function AdminProducts() {
   useEffect(() => {
     fetchProductsList();
   }, []);
+
+  // Filtered & Sorted Catalog Products
+  const filteredProducts = useMemo(() => {
+    let list = [...productsList];
+
+    // 1. Search query (matches name, product type, category, description, id)
+    if (searchTerm.trim()) {
+      const q = searchTerm.trim().toLowerCase();
+      list = list.filter((p) => {
+        const name = (p.name || '').toLowerCase();
+        const cat = (p.category || '').toLowerCase();
+        const type = (p.productType || '').toLowerCase();
+        const desc = (p.description || '').toLowerCase();
+        const id = String(p.id || p.dbId || '');
+        return name.includes(q) || cat.includes(q) || type.includes(q) || desc.includes(q) || id.includes(q);
+      });
+    }
+
+    // 2. Category filter
+    if (categoryFilter !== 'all') {
+      list = list.filter((p) => (p.category || '').toLowerCase() === categoryFilter.toLowerCase());
+    }
+
+    // 3. Stock filter
+    if (stockFilter === 'in-stock') {
+      list = list.filter((p) => Number(p.stock) > 0);
+    } else if (stockFilter === 'low-stock') {
+      list = list.filter((p) => Number(p.stock) > 0 && Number(p.stock) <= 4);
+    } else if (stockFilter === 'out-of-stock') {
+      list = list.filter((p) => Number(p.stock) <= 0);
+    }
+
+    // 4. Sort
+    list.sort((a, b) => {
+      if (sortBy === 'newest') {
+        const dateA = a.createdAt || a.created_at || a.id || 0;
+        const dateB = b.createdAt || b.created_at || b.id || 0;
+        return dateB > dateA ? 1 : dateB < dateA ? -1 : 0;
+      }
+      if (sortBy === 'oldest') {
+        const dateA = a.createdAt || a.created_at || a.id || 0;
+        const dateB = b.createdAt || b.created_at || b.id || 0;
+        return dateA > dateB ? 1 : dateA < dateB ? -1 : 0;
+      }
+      if (sortBy === 'price-asc') {
+        return Number(a.price || 0) - Number(b.price || 0);
+      }
+      if (sortBy === 'price-desc') {
+        return Number(b.price || 0) - Number(a.price || 0);
+      }
+      if (sortBy === 'name-asc') {
+        return (a.name || '').localeCompare(b.name || '');
+      }
+      if (sortBy === 'stock-desc') {
+        return Number(b.stock || 0) - Number(a.stock || 0);
+      }
+      return 0;
+    });
+
+    return list;
+  }, [productsList, searchTerm, categoryFilter, stockFilter, sortBy]);
+
+  const hasActiveFilters = searchTerm.trim() !== '' || categoryFilter !== 'all' || stockFilter !== 'all' || sortBy !== 'newest';
+
+  const resetFilters = () => {
+    setSearchTerm('');
+    setCategoryFilter('all');
+    setStockFilter('all');
+    setSortBy('newest');
+  };
 
   // Handle Input Changes
   const handleInputChange = (e) => {
@@ -243,6 +359,67 @@ export default function AdminProducts() {
     }));
   };
 
+  // Start editing an existing product
+  const handleStartEdit = (prod) => {
+    setEditingProduct(prod);
+    setFormData({
+      name: prod.name || '',
+      category: prod.category || 'outerwear',
+      productType: prod.productType || '',
+      description: prod.description || '',
+      price: prod.price != null ? String(prod.price) : '',
+      originalPrice: prod.originalPrice != null ? String(prod.originalPrice) : '',
+      discountInfo: prod.discountInfo || '',
+      badge: prod.badge || '',
+      tag: prod.tag || '',
+      stock: prod.stock != null ? prod.stock : 10,
+      status: prod.status || 'active',
+      sizes: Array.isArray(prod.sizes) && prod.sizes.length > 0 ? prod.sizes : ['S', 'M', 'L', 'XL'],
+      colors: Array.isArray(prod.colors) && prod.colors.length > 0 ? prod.colors : [{ name: 'Obsidian Black', hex: '#0f0f11' }],
+      features: Array.isArray(prod.features) ? prod.features.join('\n') : (prod.features || ''),
+      care: prod.care || 'Dry clean only. Cool iron on reverse.',
+      image: prod.image || '',
+      secondaryImage: prod.secondaryImage || '',
+      displayOrder: prod.displayOrder || 0,
+    });
+    setImagePreview(prod.image || '');
+    setSecondaryImagePreview(prod.secondaryImage || '');
+    setImageFileName('');
+    setErrorMessage('');
+    setSuccessMessage('');
+    setActiveTab('create');
+  };
+
+  // Trigger Delete Disclaimer Modal (Replaces native browser alert)
+  const handleDeleteProduct = (prod) => {
+    setProductToDelete(prod);
+  };
+
+  // Confirm Soft-Delete from Neon DB (moves to Deleted Products)
+  const confirmDeleteProduct = async () => {
+    if (!productToDelete) return;
+    setIsDeleting(true);
+    setErrorMessage('');
+    setSuccessMessage('');
+    try {
+      const res = await authFetch(`/api/admin/products/${productToDelete.id}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Failed to move product to Deleted archive.');
+      }
+      setSuccessTitle('Piece Successfully Archived!');
+      setSuccessMessage(`"${productToDelete.name}" has been removed from active catalog and moved to Deleted Products archive.`);
+      setProductToDelete(null);
+      fetchProductsList();
+    } catch (err) {
+      setErrorMessage(err.message || 'Could not delete product.');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   // --------------------------------------------------------------------------
   // FORM SUBMIT HANDLER
   // --------------------------------------------------------------------------
@@ -316,8 +493,14 @@ export default function AdminProducts() {
         displayOrder: parseInt(formData.displayOrder, 10) || 0,
       };
 
-      const res = await authFetch('/api/admin/products', {
-        method: 'POST',
+      const isEditing = Boolean(editingProduct?.id);
+      const url = isEditing
+        ? `/api/admin/products/${editingProduct.id}`
+        : '/api/admin/products';
+      const method = isEditing ? 'PUT' : 'POST';
+
+      const res = await authFetch(url, {
+        method,
         body: JSON.stringify(payload),
       });
 
@@ -328,10 +511,20 @@ export default function AdminProducts() {
       }
 
       // Success!
-      setSuccessMessage(`"${payload.name}" has been published to Neon DB and is now active in the "${payload.category}" collection!`);
+      setSuccessTitle(
+        isEditing
+          ? 'Piece Successfully Updated!'
+          : 'Piece Successfully Created!'
+      );
+      setSuccessMessage(
+        isEditing
+          ? `"${payload.name}" has been updated in Neon DB!`
+          : `"${payload.name}" has been published to Neon DB and is now active in the "${payload.category}" collection!`
+      );
       setCreatedProduct(data.product);
 
       // Reset form
+      setEditingProduct(null);
       setFormData(INITIAL_FORM_STATE);
       setImagePreview('');
       setSecondaryImagePreview('');
@@ -376,11 +569,20 @@ export default function AdminProducts() {
           </button>
           <button
             className={`admin-tab-btn ${activeTab === 'create' ? 'admin-tab-btn--active' : ''}`}
-            onClick={() => setActiveTab('create')}
+            onClick={() => {
+              if (activeTab === 'create' && editingProduct) {
+                setEditingProduct(null);
+                setFormData(INITIAL_FORM_STATE);
+                setImagePreview('');
+                setSecondaryImagePreview('');
+                setImageFileName('');
+              }
+              setActiveTab('create');
+            }}
             type="button"
           >
             <PlusCircle size={16} />
-            <span>Create New Product</span>
+            <span>{editingProduct ? 'Edit Silhouette' : 'Create New Product'}</span>
           </button>
         </div>
       </div>
@@ -390,7 +592,7 @@ export default function AdminProducts() {
         <div className="admin-banner admin-banner--success animate-fade-in">
           <CheckCircle2 size={18} className="banner-icon" />
           <div className="banner-text">
-            <strong>Piece Successfully Created!</strong>
+            <strong>{successTitle || 'Catalog Updated!'}</strong>
             <p>{successMessage}</p>
           </div>
           <button
@@ -425,12 +627,40 @@ export default function AdminProducts() {
       {/* ──────────────────────────────────────────────────────────── */}
       {activeTab === 'create' && (
         <form onSubmit={handleSubmit} className="product-form-container">
+          {/* Active Edit Mode Notification Banner */}
+          {editingProduct && (
+            <div className="admin-banner admin-banner--edit-mode animate-fade-in">
+              <Sparkles size={18} className="banner-icon text-gold" />
+              <div className="banner-text">
+                <strong>Editing Silhouette: {editingProduct.name}</strong>
+                <p>Modify specs below. Saved changes update directly in Neon DB.</p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-outline btn-cancel-edit"
+                onClick={() => {
+                  setEditingProduct(null);
+                  setFormData(INITIAL_FORM_STATE);
+                  handleClearImage();
+                  handleClearSecondaryImage();
+                  setActiveTab('list');
+                }}
+              >
+                Cancel Edit
+              </button>
+            </div>
+          )}
+
           {/* Submission Loading Overlay */}
           {isSubmitting && (
             <div className="form-busy-overlay animate-fade-in">
               <div className="busy-spinner-card">
                 <RefreshCw size={36} className="spinning-loader" />
-                <h4 className="busy-title">Publishing Silhouette to Neon DB</h4>
+                <h4 className="busy-title">
+                  {editingProduct
+                    ? 'Updating Silhouette in Neon DB'
+                    : 'Publishing Silhouette to Neon DB'}
+                </h4>
                 <p className="busy-sub">
                   Processing garment specs and persisting catalog record...
                 </p>
@@ -939,12 +1169,20 @@ export default function AdminProducts() {
               {isSubmitting ? (
                 <>
                   <RefreshCw size={18} className="admin-spin" />
-                  <span>PERSISTING TO NEON DB...</span>
+                  <span>
+                    {editingProduct
+                      ? 'UPDATING IN NEON DB...'
+                      : 'PERSISTING TO NEON DB...'}
+                  </span>
                 </>
               ) : (
                 <>
                   <Sparkles size={18} />
-                  <span>SUBMIT & PUBLISH TO WARDROBE</span>
+                  <span>
+                    {editingProduct
+                      ? 'UPDATE & SAVE SILHOUETTE'
+                      : 'SUBMIT & PUBLISH TO WARDROBE'}
+                  </span>
                 </>
               )}
             </button>
@@ -953,6 +1191,7 @@ export default function AdminProducts() {
               type="button"
               className="btn btn-outline btn-clear-product"
               onClick={() => {
+                setEditingProduct(null);
                 setFormData(INITIAL_FORM_STATE);
                 handleClearImage();
                 handleClearSecondaryImage();
@@ -961,7 +1200,7 @@ export default function AdminProducts() {
               }}
               disabled={isSubmitting}
             >
-              CLEAR FORM
+              {editingProduct ? 'CANCEL & RESET' : 'CLEAR FORM'}
             </button>
           </div>
         </form>
@@ -989,6 +1228,106 @@ export default function AdminProducts() {
             </button>
           </div>
 
+          {/* Search & Filter Toolbar */}
+          <div className="admin-toolbar-row">
+            <div className="admin-search-box">
+              <Search size={15} className="admin-search-icon" />
+              <input
+                type="text"
+                placeholder="Search products by name, type, category..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="admin-search-input"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  className="admin-search-clear"
+                  onClick={() => setSearchTerm('')}
+                  title="Clear search"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+
+            <div className="admin-filters-group">
+              {/* Category Filter */}
+              <div className="admin-filter-item">
+                <Filter size={13} className="admin-filter-icon" />
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  className="admin-filter-select"
+                  aria-label="Filter by category"
+                >
+                  <option value="all">All Categories</option>
+                  {CATEGORY_OPTIONS.map((cat) => (
+                    <option key={cat.value} value={cat.value}>
+                      {cat.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Stock Filter */}
+              <div className="admin-filter-item">
+                <Package size={13} className="admin-filter-icon" />
+                <select
+                  value={stockFilter}
+                  onChange={(e) => setStockFilter(e.target.value)}
+                  className="admin-filter-select"
+                  aria-label="Filter by stock"
+                >
+                  <option value="all">All Stock Status</option>
+                  <option value="in-stock">In Stock (&gt; 0)</option>
+                  <option value="low-stock">Low Stock (≤ 4)</option>
+                  <option value="out-of-stock">Out of Stock (0)</option>
+                </select>
+              </div>
+
+              {/* Sorting */}
+              <div className="admin-filter-item">
+                <ArrowUpDown size={13} className="admin-filter-icon" />
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="admin-filter-select"
+                  aria-label="Sort products"
+                >
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="name-asc">Name: A to Z</option>
+                  <option value="stock-desc">Stock: High to Low</option>
+                </select>
+              </div>
+
+              {/* Reset Filter Button */}
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  className="admin-btn-reset-filters"
+                  onClick={resetFilters}
+                  title="Reset all filters"
+                >
+                  <RotateCcw size={13} />
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Results Count Banner */}
+          {hasActiveFilters && productsList.length > 0 && (
+            <div className="admin-results-count">
+              <span>
+                Showing <strong className="admin-results-badge">{filteredProducts.length}</strong> of {productsList.length} items
+              </span>
+            </div>
+          )}
+
           {loadingList ? (
             <div className="catalog-loading-state">
               <RefreshCw size={28} className="admin-spin" />
@@ -1014,73 +1353,433 @@ export default function AdminProducts() {
                 <span>Create First Product</span>
               </button>
             </div>
+          ) : filteredProducts.length === 0 ? (
+            <div className="admin-search-empty-state">
+              <Package size={42} strokeWidth={1.2} color="#7d7d8e" />
+              <h4>No Matching Silhouettes Found</h4>
+              <p>No products match your current search and filter criteria. Adjust your query or reset filters.</p>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={resetFilters}
+              >
+                <RotateCcw size={14} />
+                <span>Clear Search & Filters</span>
+              </button>
+            </div>
           ) : (
-            <div className="table-responsive">
-              <table className="admin-products-table">
-                <thead>
-                  <tr>
-                    <th>Garment</th>
-                    <th>Category</th>
-                    <th>Type</th>
-                    <th>Price</th>
-                    <th>Stock</th>
-                    <th>Status</th>
-                    <th>Sizes</th>
-                    <th>Badge</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {productsList.map((prod) => (
-                    <tr key={prod.id || prod.dbId}>
-                      <td className="product-title-cell">
-                        <img
-                          src={prod.image}
-                          alt={prod.name}
-                          className="table-thumb-img"
-                        />
-                        <div className="title-text-wrap">
-                          <span className="prod-name">{prod.name}</span>
-                          <span className="prod-id">{prod.id}</span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="category-pill-table">{prod.category}</span>
-                      </td>
-                      <td className="admin-muted">{prod.productType || '—'}</td>
-                      <td className="prod-price-cell">
-                        <strong>₹{prod.price}</strong>
-                        {prod.originalPrice && (
-                          <span className="strikethrough-price">₹{prod.originalPrice}</span>
-                        )}
-                      </td>
-                      <td>
-                        <span className={`stock-indicator ${prod.stock <= 4 ? 'low-stock' : ''}`}>
+            <div className="admin-products-cards-grid">
+              {filteredProducts.map((prod) => (
+                <div key={prod.id || prod.dbId} className="admin-product-card">
+                  <div className="admin-card-image-wrap">
+                    {prod.image ? (
+                      <img
+                        src={prod.image}
+                        alt={prod.name}
+                        className="admin-card-img"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="admin-card-no-img">
+                        <Package size={32} strokeWidth={1.2} />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="admin-card-content">
+                    <div className="admin-card-header">
+                      <h4 className="admin-card-name" title={prod.name}>
+                        {prod.name}
+                      </h4>
+                    </div>
+
+                    <div className="admin-card-meta-list">
+                      <div className="admin-card-meta-row">
+                        <span className="admin-card-label">Category</span>
+                        <span className={`admin-card-value admin-card-cat-badge cat-${(prod.category || '').toLowerCase()}`}>
+                          {prod.category || '—'}
+                        </span>
+                      </div>
+
+                      <div className="admin-card-meta-row">
+                        <span className="admin-card-label">Type</span>
+                        <span className="admin-card-value admin-card-type">
+                          {prod.productType || '—'}
+                        </span>
+                      </div>
+
+                      <div className="admin-card-meta-row">
+                        <span className="admin-card-label">Price</span>
+                        <span className="admin-card-value admin-card-price">
+                          <strong>₹{prod.price}</strong>
+                          {prod.originalPrice && (
+                            <span className="admin-card-strikethrough">
+                              ₹{prod.originalPrice}
+                            </span>
+                          )}
+                        </span>
+                      </div>
+
+                      <div className="admin-card-meta-row">
+                        <span className="admin-card-label">Stock</span>
+                        <span
+                          className={`admin-card-value admin-card-stock ${
+                            prod.stock <= 4 ? 'low-stock' : ''
+                          }`}
+                        >
+                          <span className="stock-dot" />
                           {prod.stock} in stock
                         </span>
-                      </td>
-                      <td>
-                        <span className={`status-badge-cell status-${prod.status}`}>
-                          {prod.status}
-                        </span>
-                      </td>
-                      <td className="admin-muted">
-                        {(prod.sizes || []).slice(0, 4).join(', ')}
-                        {(prod.sizes || []).length > 4 ? '...' : ''}
-                      </td>
-                      <td>
-                        {prod.badge ? (
-                          <span className="badge-chip">{prod.badge}</span>
-                        ) : (
-                          <span className="admin-muted">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </div>
+                    </div>
+
+                    {/* 3 Action Buttons in 1 Row: View Details (text), Edit (icon), Delete (icon) */}
+                    <div className="admin-card-actions-row">
+                      <button
+                        type="button"
+                        className="admin-btn-view-details"
+                        onClick={() => {
+                          setSelectedProduct(prod);
+                          setModalActiveImage(prod.image);
+                        }}
+                      >
+                        View Details
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-btn-icon admin-btn-edit"
+                        onClick={() => handleStartEdit(prod)}
+                        title="Edit Garment"
+                        aria-label="Edit"
+                      >
+                        <Pencil size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-btn-icon admin-btn-delete"
+                        onClick={() => handleDeleteProduct(prod)}
+                        title="Delete Garment"
+                        aria-label="Delete"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
+      )}
+
+      {/* ──────────────────────────────────────────────────────────── */}
+      {/* VIEW DETAILS MODAL — PORTAL TO BODY (PERFECTLY CENTERED)     */}
+      {/* ──────────────────────────────────────────────────────────── */}
+      {selectedProduct && createPortal(
+        <div className="admd-modal-backdrop" onClick={() => setSelectedProduct(null)}>
+          <div className="admd-modal-container" onClick={(e) => e.stopPropagation()}>
+            {/* Header */}
+            <div className="admd-modal-header">
+              <div className="admd-header-left">
+                <div className="admd-header-badges">
+                  <span className={`admd-cat-badge cat-${(selectedProduct.category || '').toLowerCase()}`}>
+                    {selectedProduct.category}
+                  </span>
+                  {selectedProduct.badge && (
+                    <span className="admd-featured-badge">{selectedProduct.badge}</span>
+                  )}
+                  {selectedProduct.tag && selectedProduct.tag !== selectedProduct.badge && (
+                    <span className="admd-sub-tag">{selectedProduct.tag}</span>
+                  )}
+                  <span className={`admd-status-pill status-${selectedProduct.status}`}>
+                    {selectedProduct.status}
+                  </span>
+                </div>
+                <h3 className="admd-product-title">{selectedProduct.name}</h3>
+                <span className="admd-product-id">ID: {selectedProduct.id}</span>
+              </div>
+
+              <button
+                type="button"
+                className="admd-close-button"
+                onClick={() => setSelectedProduct(null)}
+                aria-label="Close modal"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Scrollable Body */}
+            <div className="admd-modal-body">
+              {/* Top Grid: Images + Quick Metrics */}
+              <div className="admd-top-grid">
+                {/* Images Column */}
+                <div className="admd-images-col">
+                  <div className="admd-main-image-wrap">
+                    <img
+                      src={modalActiveImage || selectedProduct.image}
+                      alt={selectedProduct.name}
+                      className="admd-main-image"
+                    />
+                    <span className="admd-image-tag">
+                      {modalActiveImage === selectedProduct.secondaryImage
+                        ? 'Editorial / Alternate Angle'
+                        : 'Primary Silhouette'}
+                    </span>
+                  </div>
+
+                  {selectedProduct.secondaryImage && (
+                    <div className="admd-thumbnails-row">
+                      <button
+                        type="button"
+                        className={`admd-thumb-btn ${(!modalActiveImage || modalActiveImage === selectedProduct.image) ? 'active' : ''}`}
+                        onClick={() => setModalActiveImage(selectedProduct.image)}
+                      >
+                        <img src={selectedProduct.image} alt="Primary" />
+                        <span>Front View</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={`admd-thumb-btn ${modalActiveImage === selectedProduct.secondaryImage ? 'active' : ''}`}
+                        onClick={() => setModalActiveImage(selectedProduct.secondaryImage)}
+                      >
+                        <img src={selectedProduct.secondaryImage} alt="Secondary" />
+                        <span>Editorial View</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Metrics & Parameters Column */}
+                <div className="admd-metrics-col">
+                  <div className="admd-metrics-grid">
+                    {/* Price */}
+                    <div className="admd-metric-card">
+                      <span className="admd-metric-label">Price</span>
+                      <div className="admd-metric-price-wrap">
+                        <span className="admd-metric-price">₹{selectedProduct.price}</span>
+                        {selectedProduct.originalPrice && (
+                          <span className="admd-metric-original">₹{selectedProduct.originalPrice}</span>
+                        )}
+                        {selectedProduct.discountInfo && (
+                          <span className="admd-metric-discount">{selectedProduct.discountInfo}</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Stock */}
+                    <div className="admd-metric-card">
+                      <span className="admd-metric-label">Stock & Inventory</span>
+                      <div className="admd-metric-stock">
+                        <span className={`admd-stock-dot ${selectedProduct.stock <= 4 ? 'low' : ''}`} />
+                        <span className="admd-stock-value">{selectedProduct.stock} units in stock</span>
+                      </div>
+                    </div>
+
+                    {/* Silhouette Type */}
+                    <div className="admd-metric-card">
+                      <span className="admd-metric-label">Silhouette Type</span>
+                      <span className="admd-metric-value">{selectedProduct.productType || 'Standard'}</span>
+                    </div>
+
+                    {/* Catalog Display Order */}
+                    <div className="admd-metric-card">
+                      <span className="admd-metric-label">Catalog Display Order</span>
+                      <span className="admd-metric-value">#{selectedProduct.displayOrder ?? 0}</span>
+                    </div>
+                  </div>
+
+                  {/* Garment Story */}
+                  <div className="admd-detail-box">
+                    <h4 className="admd-box-title">Garment Story & Description</h4>
+                    <p className="admd-story-text">
+                      {selectedProduct.description || 'No detailed story provided for this silhouette.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* All Specification Sections */}
+              <div className="admd-specs-sections">
+                {/* Available Sizes */}
+                <div className="admd-spec-section">
+                  <h4 className="admd-section-heading">
+                    Available Sizes ({selectedProduct.sizes?.length || 0})
+                  </h4>
+                  <div className="admd-chips-wrap">
+                    {(selectedProduct.sizes && selectedProduct.sizes.length > 0) ? (
+                      selectedProduct.sizes.map((size) => (
+                        <span key={size} className="admd-size-chip">{size}</span>
+                      ))
+                    ) : (
+                      <span className="admd-empty-text">No sizes specified</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Available Colorways */}
+                <div className="admd-spec-section">
+                  <h4 className="admd-section-heading">
+                    Available Colorways ({selectedProduct.colors?.length || 0})
+                  </h4>
+                  <div className="admd-chips-wrap">
+                    {(selectedProduct.colors && selectedProduct.colors.length > 0) ? (
+                      selectedProduct.colors.map((color, idx) => (
+                        <span key={idx} className="admd-color-chip">
+                          <span className="admd-color-dot" style={{ backgroundColor: color.hex }} />
+                          <span>{color.name}</span>
+                          <span className="admd-hex-code">{color.hex}</span>
+                        </span>
+                      ))
+                    ) : (
+                      <span className="admd-empty-text">No colorways specified</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Signature Highlights & Features */}
+                <div className="admd-spec-section">
+                  <h4 className="admd-section-heading">Signature Highlights & Features</h4>
+                  {(selectedProduct.features && selectedProduct.features.length > 0) ? (
+                    <ul className="admd-features-list">
+                      {selectedProduct.features.map((feat, i) => (
+                        <li key={i}>{feat}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="admd-empty-text">Standard artisanal construction.</p>
+                  )}
+                </div>
+
+                {/* Care Instructions */}
+                <div className="admd-spec-section">
+                  <h4 className="admd-section-heading">Care Instructions</h4>
+                  <p className="admd-care-text">
+                    {selectedProduct.care || 'Dry clean only. Cool iron on reverse.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="admd-modal-footer">
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setSelectedProduct(null)}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  const p = selectedProduct;
+                  setSelectedProduct(null);
+                  handleStartEdit(p);
+                }}
+              >
+                <Pencil size={14} />
+                <span>Edit Silhouette</span>
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* ──────────────────────────────────────────────────────────── */}
+      {/* DELETE PRODUCT DISCLAIMER MODAL (CUSTOM IN-APP DIALOG)       */}
+      {/* ──────────────────────────────────────────────────────────── */}
+      {productToDelete && createPortal(
+        <div className="admd-modal-backdrop" onClick={() => !isDeleting && setProductToDelete(null)}>
+          <div className="admd-disclaimer-dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="admd-disclaimer-header">
+              <div className="admd-disclaimer-title-wrap">
+                <div className="admd-disclaimer-icon-wrap">
+                  <AlertTriangle size={22} />
+                </div>
+                <div>
+                  <h3 className="admd-disclaimer-title">Archive Silhouette</h3>
+                  <p className="admd-disclaimer-sub">Review before removing from live wardrobe</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="admd-close-button"
+                onClick={() => setProductToDelete(null)}
+                disabled={isDeleting}
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="admd-disclaimer-body">
+              {/* Product preview strip */}
+              <div className="admd-preview-strip">
+                <img
+                  src={productToDelete.image}
+                  alt={productToDelete.name}
+                  className="admd-preview-img"
+                />
+                <div className="admd-preview-info">
+                  <h4 className="admd-preview-name">{productToDelete.name}</h4>
+                  <div className="admd-preview-meta">
+                    <span className="admd-preview-cat">{productToDelete.category}</span>
+                    <span className="admd-preview-dot">·</span>
+                    <span className="admd-preview-price">₹{productToDelete.price}</span>
+                    <span className="admd-preview-dot">·</span>
+                    <span className="admd-preview-stock">{productToDelete.stock} in stock</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Disclaimer Notice */}
+              <div className="admd-disclaimer-alert-card">
+                <div className="admd-disclaimer-badge">Disclaimer Notice</div>
+                <p className="admd-disclaimer-text">
+                  This silhouette will be immediately <strong>unpublished from the live storefront</strong> and removed from the active wardrobe catalog.
+                </p>
+                <ul className="admd-disclaimer-bullets">
+                  <li>It will be safely moved to your <strong>Deleted Products</strong> archive.</li>
+                  <li>Customers on the storefront will no longer see or be able to order this item.</li>
+                  <li>You can <strong>restore & repost</strong> this silhouette back to the active catalog at any time with a single click.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="admd-disclaimer-footer">
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setProductToDelete(null)}
+                disabled={isDeleting}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn admd-btn-confirm-delete"
+                onClick={confirmDeleteProduct}
+                disabled={isDeleting}
+              >
+                {isDeleting ? (
+                  <>
+                    <RefreshCw size={15} className="admin-spin" />
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 size={15} />
+                    <span>Delete</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );
