@@ -39,15 +39,15 @@ export const ShopProvider = ({ children }) => {
     refreshProducts();
   }, [refreshProducts]);
 
-  // Theme State
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('rw_theme') || 'dark';
-  });
+  // Theme State — permanently locked to dark mode
+  const theme = 'dark';
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('rw_theme', theme);
-  }, [theme]);
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.setItem('rw_theme', 'dark');
+  }, []);
+
+  const toggleTheme = () => {};
 
   // Chroma RGB Gaming Theme State
   const [chromaMode, setChromaMode] = useState(() => {
@@ -58,10 +58,6 @@ export const ShopProvider = ({ children }) => {
     document.documentElement.setAttribute('data-chroma', chromaMode);
     localStorage.setItem('rw_chroma', chromaMode);
   }, [chromaMode]);
-
-  const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
-  };
 
   // Currency State
   const [currency, setCurrency] = useState('INR');
