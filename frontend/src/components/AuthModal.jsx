@@ -17,7 +17,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Copy,
-  Check
+  Check,
+  Phone
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -39,8 +40,8 @@ export const AuthModal = () => {
   const navigate = useNavigate();
 
   // Form states
-  const [loginForm, setLoginForm] = useState({ email: '', password: '' });
-  const [registerForm, setRegisterForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [loginForm, setLoginForm] = useState({ identifier: '', password: '' });
+  const [registerForm, setRegisterForm] = useState({ name: '', email: '', phone: '', password: '', confirmPassword: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -71,8 +72,8 @@ export const AuthModal = () => {
     e.preventDefault();
     setErrorMsg('');
     try {
-      await customerLogin(loginForm.email, loginForm.password);
-      setLoginForm({ email: '', password: '' });
+      await customerLogin(loginForm.identifier, loginForm.password);
+      setLoginForm({ identifier: '', password: '' });
     } catch (err) {
       setErrorMsg(err.message || 'Login failed. Please verify your credentials.');
     }
@@ -81,6 +82,11 @@ export const AuthModal = () => {
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+
+    if (!registerForm.email && !registerForm.phone) {
+      setErrorMsg('Please provide an email address or phone number.');
+      return;
+    }
 
     if (registerForm.password !== registerForm.confirmPassword) {
       setErrorMsg('Passwords do not match.');
@@ -93,8 +99,8 @@ export const AuthModal = () => {
     }
 
     try {
-      await customerRegister(registerForm.name, registerForm.email, registerForm.password);
-      setRegisterForm({ name: '', email: '', password: '', confirmPassword: '' });
+      await customerRegister(registerForm.name, registerForm.email, registerForm.phone, registerForm.password);
+      setRegisterForm({ name: '', email: '', phone: '', password: '', confirmPassword: '' });
     } catch (err) {
       setErrorMsg(err.message || 'Registration failed.');
     }
@@ -156,15 +162,15 @@ export const AuthModal = () => {
 
             <form onSubmit={handleLoginSubmit} className="auth-form">
               <div className="auth-input-group">
-                <label className="auth-label">Email Address</label>
+                <label className="auth-label">Email Address or Phone Number</label>
                 <div className="auth-input-wrapper">
-                  <Mail size={17} className="auth-input-icon" />
+                  <Phone size={17} className="auth-input-icon" />
                   <input
-                    type="email"
+                    type="text"
                     required
-                    placeholder="e.g. alexander@radiant.com"
-                    value={loginForm.email}
-                    onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
+                    placeholder="e.g. +91 8160793312 or alex@example.com"
+                    value={loginForm.identifier}
+                    onChange={(e) => setLoginForm({ ...loginForm, identifier: e.target.value })}
                     className="auth-input"
                     autoFocus
                   />
@@ -259,18 +265,34 @@ export const AuthModal = () => {
                 </div>
               </div>
 
-              <div className="auth-input-group">
-                <label className="auth-label">Email Address</label>
-                <div className="auth-input-wrapper">
-                  <Mail size={17} className="auth-input-icon" />
-                  <input
-                    type="email"
-                    required
-                    placeholder="e.g. christian@fashion.com"
-                    value={registerForm.email}
-                    onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
-                    className="auth-input"
-                  />
+              <div className="auth-form-row">
+                <div className="auth-input-group flex-1">
+                  <label className="auth-label">Email Address</label>
+                  <div className="auth-input-wrapper">
+                    <Mail size={17} className="auth-input-icon" />
+                    <input
+                      type="email"
+                      placeholder="e.g. alex@example.com"
+                      value={registerForm.email}
+                      onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
+                      className="auth-input"
+                    />
+                  </div>
+                </div>
+
+                <div className="auth-input-group flex-1">
+                  <label className="auth-label">Phone Number (Required for WhatsApp)</label>
+                  <div className="auth-input-wrapper">
+                    <Phone size={17} className="auth-input-icon" />
+                    <input
+                      type="tel"
+                      required
+                      placeholder="e.g. +91 8160793312"
+                      value={registerForm.phone}
+                      onChange={(e) => setRegisterForm({ ...registerForm, phone: e.target.value })}
+                      className="auth-input"
+                    />
+                  </div>
                 </div>
               </div>
 

@@ -83,6 +83,13 @@ export async function initDB() {
     );
   `);
 
+  // Run column migrations for existing tables
+  await pool.query(`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT;
+    CREATE INDEX IF NOT EXISTS idx_users_phone ON users(phone);
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS user_id INTEGER;
+  `);
+
   // 3. Newsletter subscribers
   await pool.query(`
     CREATE TABLE IF NOT EXISTS newsletter_subscribers (

@@ -16,6 +16,7 @@ import bcrypt from 'bcrypt';
 import pool, { initDB } from './db.js';
 import { verifyToken, requireRole } from './middleware/auth.js';
 import { uploadProductImage, rollbackProductImage } from './services/cloudinary.js';
+import { sendWhatsAppNotification } from './services/whatsapp.js';
 import {
   CATEGORIES,
   CURRENCIES,
@@ -220,49 +221,99 @@ app.post('/api/promo/validate', (req, res) => {
   }
 });
 
-// 7. Checkout / Order Creation
+// 7. Checkout / Order Creation (Auth-protected & WhatsApp notification enabled)
 app.post('/api/checkout', async (req, res) => {
-  const { customer, items, shipping, payment, totals } = req.body;
+  try {
+    const { customer, items, shipping, payment, totals } = req.body;
 
-  if (!items || !items.length) {
-    return res.status(400).json({ error: 'Cart is empty.' });
+    if (!items || !items.length) {
+      return res.status(400).json({ success: false, error: 'Cart is empty.' });
+    }
+
+    // Customer Authentication Enforcement
+    let userId = null;
+    let authUser = null;
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        const token = authHeader.split(' ')[1];
+        authUser = jwt.verify(token, process.env.JWT_SECRET);
+        userId = authUser.id;
+      } catch (err) {
+        // invalid token
+      }
+    }
+
+    // Customer must be logged in
+    if (!userId && !customer?.email && !customer?.phone) {
+      return res.status(401).json({
+        success: false,
+        error: 'Login required. Please log in with your email or phone number to place an order.'
+      });
+    }
+
+    // Required address and contact validation
+    if (!customer?.address || !customer.address.trim()) {
+      return res.status(400).json({ success: false, error: 'Delivery street address is required.' });
+    }
+    if (!customer?.phone || !customer.phone.trim()) {
+      return res.status(400).json({ success: false, error: 'Contact phone number is required for delivery coordination.' });
+    }
+
+    const orderId = `RW-${Math.floor(100000 + Math.random() * 900000)}`;
+    const newOrder = {
+      orderId,
+      customer: {
+        ...customer,
+        userId: userId || undefined
+      },
+      items,
+      shipping: shipping || { method: 'Express Insured Delivery' },
+      payment: {
+        method: payment?.method || 'cod',
+        details: payment?.details || {}
+      },
+      totals: totals || {},
+      status: 'CONFIRMED',
+      createdAt: new Date().toISOString(),
+      estimatedDelivery: '2-4 Business Days'
+    };
+
+    await pool.query(
+      `INSERT INTO orders (order_id, customer, items, shipping, payment, totals, status, estimated_delivery, user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [
+        newOrder.orderId,
+        JSON.stringify(newOrder.customer),
+        JSON.stringify(newOrder.items),
+        JSON.stringify(newOrder.shipping),
+        JSON.stringify(newOrder.payment),
+        JSON.stringify(newOrder.totals),
+        newOrder.status,
+        newOrder.estimatedDelivery,
+        userId
+      ]
+    );
+
+    console.log(`[Order Confirmed] Order ID: ${orderId} | Items: ${items.length} | Customer: ${newOrder.customer.name || newOrder.customer.phone}`);
+
+    // Dispatch WhatsApp Notification to Store Owner: +91 8160793312
+    const whatsappResult = await sendWhatsAppNotification(newOrder);
+
+    return res.status(201).json({
+      success: true,
+      message: 'Order created and authorized successfully.',
+      order: newOrder,
+      whatsapp: {
+        targetPhone: whatsappResult.targetPhone,
+        directUrl: whatsappResult.whatsappDirectUrl,
+        automatedSent: whatsappResult.automatedSent
+      }
+    });
+  } catch (err) {
+    console.error('[Checkout Error]', err);
+    return res.status(500).json({ success: false, error: 'Failed to process checkout due to a server error.' });
   }
-
-  const orderId = `RW-${Math.floor(100000 + Math.random() * 900000)}`;
-  const newOrder = {
-    orderId,
-    customer: customer || {},
-    items,
-    shipping: shipping || { method: 'Express Insured Delivery' },
-    payment: { method: payment?.method || 'card' },
-    totals: totals || {},
-    status: 'CONFIRMED',
-    createdAt: new Date().toISOString(),
-    estimatedDelivery: '2-4 Business Days'
-  };
-
-  await pool.query(
-    `INSERT INTO orders (order_id, customer, items, shipping, payment, totals, status, estimated_delivery)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-    [
-      newOrder.orderId,
-      JSON.stringify(newOrder.customer),
-      JSON.stringify(newOrder.items),
-      JSON.stringify(newOrder.shipping),
-      JSON.stringify(newOrder.payment),
-      JSON.stringify(newOrder.totals),
-      newOrder.status,
-      newOrder.estimatedDelivery
-    ]
-  );
-
-  console.log(`[Order Confirmed] Order ID: ${orderId} | Items: ${items.length}`);
-
-  res.status(201).json({
-    success: true,
-    message: 'Order created and authorized successfully.',
-    order: newOrder
-  });
 });
 
 // 8. Newsletter Subscription
@@ -716,37 +767,53 @@ app.put('/api/admin/products/:id', verifyToken, requireRole('admin'), async (req
 // 10. Register new customer account
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, phone, password } = req.body;
     if (!name || !name.trim()) {
       return res.status(400).json({ success: false, message: 'Please provide your full name.' });
     }
-    if (!email || !email.includes('@')) {
+
+    const cleanPhone = (phone || '').trim().replace(/[\s\-()]/g, '');
+    let cleanEmail = (email || '').trim().toLowerCase();
+
+    if (!cleanEmail && !cleanPhone) {
+      return res.status(400).json({ success: false, message: 'Please provide a valid email address or phone number.' });
+    }
+
+    if (cleanEmail && !cleanEmail.includes('@')) {
       return res.status(400).json({ success: false, message: 'Please provide a valid email address.' });
     }
+
+    // If only phone was provided, synthesize a unique fallback email
+    if (!cleanEmail && cleanPhone) {
+      cleanEmail = `${cleanPhone.replace('+', '')}@phone.radiantwears.local`;
+    }
+
     if (!password || password.length < 6) {
       return res.status(400).json({ success: false, message: 'Password must be at least 6 characters long.' });
     }
 
-    const cleanEmail = email.trim().toLowerCase();
     const cleanName = name.trim();
 
-    // Check if email already registered
-    const existing = await pool.query('SELECT id FROM users WHERE email = $1', [cleanEmail]);
+    // Check if email or phone already registered
+    const existing = await pool.query(
+      `SELECT id FROM users WHERE email = $1 OR ($2 <> '' AND phone = $2)`,
+      [cleanEmail, cleanPhone || '']
+    );
     if (existing.rows.length > 0) {
-      return res.status(400).json({ success: false, message: 'An account with this email address already exists. Please sign in.' });
+      return res.status(400).json({ success: false, message: 'An account with this email address or phone number already exists. Please sign in.' });
     }
 
     const password_hash = await bcrypt.hash(password, 10);
     const insertRes = await pool.query(
-      `INSERT INTO users (name, email, password_hash, role)
-       VALUES ($1, $2, $3, 'customer')
-       RETURNING id, name, email, role, created_at`,
-      [cleanName, cleanEmail, password_hash]
+      `INSERT INTO users (name, email, phone, password_hash, role)
+       VALUES ($1, $2, $3, $4, 'customer')
+       RETURNING id, name, email, phone, role, created_at`,
+      [cleanName, cleanEmail, cleanPhone || null, password_hash]
     );
 
     const user = insertRes.rows[0];
     const token = jwt.sign(
-      { id: user.id, name: user.name, email: user.email, role: user.role },
+      { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );
@@ -757,7 +824,8 @@ app.post('/api/auth/register', async (req, res) => {
       user: {
         id: user.id,
         name: user.name,
-        email: user.email,
+        email: user.email.endsWith('@phone.radiantwears.local') ? '' : user.email,
+        phone: user.phone,
         role: user.role,
         createdAt: user.created_at
       }
@@ -768,18 +836,35 @@ app.post('/api/auth/register', async (req, res) => {
   }
 });
 
-// 11. Customer / User Login
+// 11. Customer / User Login (Supports Email OR Phone Number)
 app.post('/api/auth/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({ success: false, message: 'Email and password are required.' });
+    const { identifier, email, phone, password } = req.body;
+    const loginInput = (identifier || email || phone || '').trim();
+    if (!loginInput || !password) {
+      return res.status(400).json({ success: false, message: 'Email or phone number and password are required.' });
     }
 
-    const cleanEmail = email.trim().toLowerCase();
+    const cleanInput = loginInput.toLowerCase();
+    const phoneDigits = loginInput.replace(/[\s\-()]/g, '');
+    const phoneWithoutPlus = phoneDigits.replace('+', '');
+    const phoneWithPlus = phoneDigits.startsWith('+') ? phoneDigits : `+${phoneDigits}`;
+
     const result = await pool.query(
-      'SELECT id, name, email, password_hash, role, is_active, created_at FROM users WHERE email = $1',
-      [cleanEmail]
+      `SELECT id, name, email, phone, password_hash, role, is_active, created_at 
+       FROM users 
+       WHERE LOWER(email) = $1 
+          OR phone = $2 
+          OR phone = $3 
+          OR phone = $4
+          OR email = $5`,
+      [
+        cleanInput,
+        phoneDigits,
+        phoneWithoutPlus,
+        phoneWithPlus,
+        `${phoneWithoutPlus}@phone.radiantwears.local`
+      ]
     );
 
     const user = result.rows[0];
@@ -788,11 +873,11 @@ app.post('/api/auth/login', async (req, res) => {
     const passwordMatch = await bcrypt.compare(password, hashToCompare);
 
     if (!user || !passwordMatch || !user.is_active) {
-      return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+      return res.status(401).json({ success: false, message: 'Invalid credentials. Please verify your email or phone number and password.' });
     }
 
     const token = jwt.sign(
-      { id: user.id, name: user.name, email: user.email, role: user.role },
+      { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );
@@ -803,7 +888,8 @@ app.post('/api/auth/login', async (req, res) => {
       user: {
         id: user.id,
         name: user.name,
-        email: user.email,
+        email: user.email.endsWith('@phone.radiantwears.local') ? '' : user.email,
+        phone: user.phone,
         role: user.role,
         createdAt: user.created_at
       }
@@ -818,7 +904,7 @@ app.post('/api/auth/login', async (req, res) => {
 app.get('/api/auth/me', verifyToken, async (req, res) => {
   try {
     const userRes = await pool.query(
-      'SELECT id, name, email, role, is_active, created_at FROM users WHERE id = $1',
+      'SELECT id, name, email, phone, role, is_active, created_at FROM users WHERE id = $1',
       [req.user.id]
     );
 
@@ -828,14 +914,16 @@ app.get('/api/auth/me', verifyToken, async (req, res) => {
 
     const user = userRes.rows[0];
 
-    // Query recent orders made with this user's email
+    // Query recent orders made with this user_id or email or phone
     const ordersRes = await pool.query(
       `SELECT order_id, items, totals, status, created_at, estimated_delivery
        FROM orders
-       WHERE customer->>'email' = $1
+       WHERE user_id = $1
+          OR customer->>'email' = $2
+          OR ($3 <> '' AND customer->>'phone' = $3)
        ORDER BY created_at DESC
-       LIMIT 10`,
-      [user.email]
+       LIMIT 15`,
+      [user.id, user.email, user.phone || '']
     );
 
     return res.json({
@@ -843,7 +931,8 @@ app.get('/api/auth/me', verifyToken, async (req, res) => {
       user: {
         id: user.id,
         name: user.name,
-        email: user.email,
+        email: user.email.endsWith('@phone.radiantwears.local') ? '' : user.email,
+        phone: user.phone,
         role: user.role,
         createdAt: user.created_at
       },

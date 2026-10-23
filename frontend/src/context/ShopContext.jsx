@@ -204,13 +204,13 @@ export const ShopProvider = ({ children }) => {
     setIsAuthModalOpen(false);
   }, []);
 
-  const customerLogin = useCallback(async (email, password) => {
+  const customerLogin = useCallback(async (identifier, password) => {
     setIsUserLoading(true);
     try {
       const res = await apiFetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ identifier, password })
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -223,6 +223,14 @@ export const ShopProvider = ({ children }) => {
       setAuthToken(data.token);
       addToast(`Welcome back, ${data.user.name}!`, 'success');
       setAuthModalView('profile');
+      setIsAuthModalOpen(false);
+
+      // Check if user was trying to checkout prior to login
+      if (sessionStorage.getItem('open_checkout_after_login') === 'true') {
+        sessionStorage.removeItem('open_checkout_after_login');
+        setIsCheckoutOpen(true);
+      }
+
       fetchUserProfile(data.token);
       return data.user;
     } finally {
@@ -230,13 +238,13 @@ export const ShopProvider = ({ children }) => {
     }
   }, [addToast, fetchUserProfile]);
 
-  const customerRegister = useCallback(async (name, email, password) => {
+  const customerRegister = useCallback(async (name, email, phone, password) => {
     setIsUserLoading(true);
     try {
       const res = await apiFetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password })
+        body: JSON.stringify({ name, email, phone, password })
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -247,8 +255,16 @@ export const ShopProvider = ({ children }) => {
       localStorage.setItem(CUSTOMER_TOKEN_KEY, data.token);
       setCurrentUser(data.user);
       setAuthToken(data.token);
-      addToast(`Welcome to Radiant Atelier, ${data.user.name}!`, 'success');
+      addToast(`Welcome to Radiant Wears, ${data.user.name}!`, 'success');
       setAuthModalView('profile');
+      setIsAuthModalOpen(false);
+
+      // Check if user was trying to checkout prior to registration
+      if (sessionStorage.getItem('open_checkout_after_login') === 'true') {
+        sessionStorage.removeItem('open_checkout_after_login');
+        setIsCheckoutOpen(true);
+      }
+
       return data.user;
     } finally {
       setIsUserLoading(false);

@@ -31,7 +31,10 @@ export const CartDrawer = () => {
     applyPromoCode,
     removePromoCode,
     formatPrice,
-    setIsCheckoutOpen
+    setIsCheckoutOpen,
+    currentUser,
+    openAuthModal,
+    addToast
   } = useShop();
 
   const [promoInput, setPromoInput] = useState('');
@@ -50,6 +53,13 @@ export const CartDrawer = () => {
   };
 
   const handleProceedToCheckout = () => {
+    if (!currentUser) {
+      sessionStorage.setItem('open_checkout_after_login', 'true');
+      setIsCartOpen(false);
+      openAuthModal('login');
+      addToast('Please sign in with your phone or email to place an order.', 'info');
+      return;
+    }
     setIsCartOpen(false);
     setIsCheckoutOpen(true);
   };
