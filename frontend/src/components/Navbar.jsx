@@ -5,21 +5,15 @@ import {
   ShoppingBag, 
   Heart, 
   Search, 
-  Sun, 
-  Moon, 
   Menu, 
   X,
   User,
   Zap
 } from 'lucide-react';
-import { CURRENCIES } from '../data/products';
+
 
 export const Navbar = () => {
   const {
-    theme,
-    toggleTheme,
-    currency,
-    setCurrency,
     cartItemCount,
     cartSubtotal,
     formatPrice,
@@ -44,6 +38,26 @@ export const Navbar = () => {
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+        setIsSearchOpen(false);
+      }
+    };
+    const handleResize = () => {
+      if (window.innerWidth >= 1200) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
+    };
   }, []);
 
   const navLinks = [
@@ -73,18 +87,16 @@ export const Navbar = () => {
 
   return (
     <header className="navbar-wrapper">
-
-
       {/* Main Glass Navbar */}
       <nav className={`main-navbar ${isScrolled ? 'navbar-scrolled' : ''}`}>
-        <div className="container nav-container">
+        <div className="nav-container">
           {/* Mobile Menu Button */}
           <button 
             className="mobile-toggle-btn"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle navigation menu"
           >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
 
           {/* Brand Logo */}
@@ -101,19 +113,7 @@ export const Navbar = () => {
             </div>
           </a>
 
-          {/* Desktop Nav Links */}
-          <div className="desktop-nav-links">
-            {navLinks.map((link, idx) => (
-              <a
-                key={idx}
-                href={link.href}
-                className="nav-link"
-                onClick={() => handleNavClick(link)}
-              >
-                <span>{link.label}</span>
-              </a>
-            ))}
-          </div>
+          {/* Desktop Nav Links — removed from top bar */}
 
           {/* Right Action Icons */}
           <div className="nav-actions">
@@ -127,31 +127,7 @@ export const Navbar = () => {
               <Search size={20} />
             </button>
 
-            {/* Currency Selector */}
-            <div className="currency-selector-wrapper">
-              <select 
-                value={currency} 
-                onChange={(e) => setCurrency(e.target.value)}
-                className="currency-select"
-                aria-label="Select Currency"
-              >
-                {Object.keys(CURRENCIES).map((cur) => (
-                  <option key={cur} value={cur}>
-                    {cur} ({CURRENCIES[cur].symbol})
-                  </option>
-                ))}
-              </select>
-            </div>
 
-            {/* Theme Toggle */}
-            <button 
-              className="action-btn theme-toggle-btn"
-              onClick={toggleTheme}
-              title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
-            </button>
 
             {/* Wishlist Button */}
             <button 
@@ -212,7 +188,7 @@ export const Navbar = () => {
         {/* Expandable Search Bar */}
         {isSearchOpen && (
           <div className="search-expand-bar animate-fade-in">
-            <div className="container search-container">
+            <div className="search-container">
               <Search size={20} className="search-icon-inside" />
               <input 
                 type="text" 
@@ -240,9 +216,28 @@ export const Navbar = () => {
           </div>
         )}
 
+        {/* Mobile Menu Backdrop */}
+        {isMobileMenuOpen && (
+          <div 
+            className="mobile-menu-backdrop animate-fade-in"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+        )}
+
         {/* Mobile Dropdown Navigation */}
         {isMobileMenuOpen && (
           <div className="mobile-menu-drawer animate-fade-in">
+            <div className="mobile-menu-header">
+              <span className="mobile-menu-title">// NAVIGATION MATRIX</span>
+              <button 
+                className="mobile-menu-close-btn"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Close menu"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
             <div className="mobile-links-list">
               {navLinks.map((link, idx) => (
                 <a
@@ -251,45 +246,25 @@ export const Navbar = () => {
                   className="mobile-nav-link"
                   onClick={() => handleNavClick(link)}
                 >
-                  {link.label}
+                  <span className="mobile-link-text">{link.label}</span>
+                  <span className="mobile-link-index">0{idx + 1} //</span>
                 </a>
               ))}
             </div>
-            <div className="mobile-menu-footer">
-              <div className="mobile-currency-row">
-                <span>Currency:</span>
-                <select 
-                  value={currency} 
-                  onChange={(e) => setCurrency(e.target.value)}
-                  className="currency-select"
-                >
-                  {Object.keys(CURRENCIES).map((cur) => (
-                    <option key={cur} value={cur}>
-                      {CURRENCIES[cur].label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <button 
-                className="btn btn-outline" 
-                style={{ width: '100%', marginTop: '1rem' }}
-                onClick={toggleTheme}
-              >
-                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-                {theme === 'dark' ? 'Light Luxury Mode' : 'Obsidian Dark Mode'}
-              </button>
 
-              <button 
-                className="btn btn-primary" 
-                style={{ width: '100%', marginTop: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  navigate(currentUser ? '/account' : '/account?mode=login');
-                }}
-              >
-                <User size={16} />
-                <span>{currentUser ? `PROFILE (${currentUser.name.split(' ')[0]})` : 'SIGN IN / REGISTER'}</span>
-              </button>
+            <div className="mobile-menu-footer">
+              <div className="mobile-drawer-actions">
+                <button 
+                  className="mobile-drawer-btn mobile-auth-btn" 
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    navigate(currentUser ? '/account' : '/account?mode=login');
+                  }}
+                >
+                  <User size={16} />
+                  <span>{currentUser ? `PROFILE (${currentUser.name.split(' ')[0]})` : 'SIGN IN / REGISTER'}</span>
+                </button>
+              </div>
             </div>
           </div>
         )}

@@ -235,11 +235,12 @@
 .radiant-app .desktop-nav-links .nav-link {
   font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 0.85rem;
-  letter-spacing: 0.06em;
+  font-size: clamp(0.72rem, 0.78vw, 0.82rem);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   position: relative;
   transition: all var(--transition-fast);
+  white-space: nowrap;
 }
 
 .radiant-app .desktop-nav-links .nav-link:hover {
@@ -253,6 +254,33 @@
   box-shadow: 0 0 8px var(--anime-cyan);
 }
 
+/* Mobile Toggle Cyberpunk Button */
+.radiant-app .mobile-toggle-btn {
+  color: var(--anime-cyan);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  background: rgba(18, 14, 38, 0.85);
+  border-radius: 6px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+}
+
+@media (min-width: 1200px) {
+  .radiant-app .mobile-toggle-btn {
+    display: none !important;
+  }
+}
+
+.radiant-app .mobile-toggle-btn:hover {
+  border-color: var(--anime-cyan);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.5);
+  color: #ffffff;
+}
+
 /* ── 5. Cart & Auth Buttons ─────────────────────────────────────────────── */
 .radiant-app .cart-trigger-btn {
   background: rgba(18, 14, 38, 0.9);
@@ -260,6 +288,7 @@
   box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
   clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
   border-radius: 0;
+  white-space: nowrap;
 }
 
 .radiant-app .cart-trigger-btn:hover {
@@ -293,6 +322,7 @@
   font-weight: 800;
   letter-spacing: 0.1em;
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+  white-space: nowrap;
 }
 
 .radiant-app .nav-auth-btn:hover {
@@ -324,6 +354,92 @@
 .radiant-app .nav-profile-online-dot {
   background: var(--anime-emerald);
   box-shadow: 0 0 8px var(--anime-emerald);
+}
+
+/* Cyberpunk Mobile Drawer Enhancements */
+.radiant-app .mobile-menu-drawer {
+  background: rgba(10, 6, 24, 0.98);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 2px solid rgba(0, 240, 255, 0.4);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 240, 255, 0.15);
+}
+
+.radiant-app .mobile-menu-title {
+  color: var(--anime-cyan);
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+  font-family: var(--font-display);
+}
+
+.radiant-app .mobile-menu-close-btn {
+  color: var(--anime-cyan);
+  transition: all 0.2s ease;
+}
+
+.radiant-app .mobile-menu-close-btn:hover {
+  color: var(--anime-magenta);
+  transform: rotate(90deg);
+}
+
+.radiant-app .mobile-nav-link {
+  color: rgba(240, 240, 255, 0.9);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(0, 240, 255, 0.1);
+  transition: all 0.2s ease;
+}
+
+.radiant-app .mobile-nav-link:hover,
+.radiant-app .mobile-nav-link:active {
+  background: rgba(0, 240, 255, 0.1);
+  border-color: var(--anime-cyan);
+  color: var(--anime-cyan);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+  padding-left: 1.25rem;
+}
+
+.radiant-app .mobile-link-index {
+  color: var(--anime-magenta);
+  opacity: 0.8;
+  font-weight: 700;
+}
+
+.radiant-app .mobile-currency-select {
+  background: rgba(18, 14, 38, 0.95);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  color: var(--anime-cyan);
+  padding: 0.45rem 0.75rem;
+  border-radius: 4px;
+  font-weight: 700;
+  outline: none;
+}
+
+.radiant-app .mobile-drawer-btn {
+  border-radius: 4px;
+}
+
+.radiant-app .mobile-theme-btn {
+  background: rgba(18, 14, 38, 0.9);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  color: var(--anime-cyan);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+}
+
+.radiant-app .mobile-theme-btn:hover {
+  background: rgba(0, 240, 255, 0.18);
+  border-color: var(--anime-cyan);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
+}
+
+.radiant-app .mobile-auth-btn {
+  background: var(--gradient-vapor);
+  border: 1px solid #ffffff;
+  color: #05030a;
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+}
+
+.radiant-app .mobile-auth-btn:hover {
+  box-shadow: 0 0 25px rgba(0, 240, 255, 0.7), 0 0 35px rgba(255, 42, 133, 0.5);
+  transform: translateY(-2px);
 }
 
 /* ── 6. Full Screen Hero Section — 90s Mecha Anime Aesthetic ───────────── */
