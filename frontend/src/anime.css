@@ -947,7 +947,8 @@
 .radiant-app .floating-corner.corner-bl { bottom: 4px; left: 4px; border-width: 0 0 2px 2px; }
 .radiant-app .floating-corner.corner-br { bottom: 4px; right: 4px; border-width: 0 2px 2px 0; }
 
-.radiant-app .floating-img {
+.radiant-app .floating-img,
+.radiant-app .floating-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -955,9 +956,57 @@
   transition: transform 0.6s ease;
 }
 
-.radiant-app .floating-card:hover .floating-img {
+.radiant-app .floating-card:hover .floating-img,
+.radiant-app .floating-card:hover .floating-video {
   transform: scale(1.04);
 }
+
+/* Video HUD Controls Overlay */
+.radiant-app .video-hud-toolbar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 30;
+}
+
+.radiant-app .video-hud-btn {
+  background: rgba(3, 7, 18, 0.85);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  color: var(--anime-cyan, #00f0ff);
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  transition: all 0.25s ease;
+}
+
+.radiant-app .video-hud-btn:hover {
+  background: var(--anime-cyan, #00f0ff);
+  color: #030712;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
+  border-color: var(--anime-cyan, #00f0ff);
+}
+
+.radiant-app .video-hud-toolbar.magenta .video-hud-btn {
+  border-color: rgba(255, 42, 133, 0.45);
+  color: var(--anime-magenta, #ff2a85);
+}
+
+.radiant-app .video-hud-toolbar.magenta .video-hud-btn:hover {
+  background: var(--anime-magenta, #ff2a85);
+  color: #030712;
+  box-shadow: 0 0 12px rgba(255, 42, 133, 0.7);
+  border-color: var(--anime-magenta, #ff2a85);
+}
+
 
 /* 1. Character Card Positioning & Floating Rhythm */
 .radiant-app .floating-character-card {

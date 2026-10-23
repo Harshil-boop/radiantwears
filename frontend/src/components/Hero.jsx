@@ -1,11 +1,62 @@
-import React, { useState } from 'react';
-import { Gamepad2, Sparkles, ArrowRight, Zap, ShieldCheck, Flame, Eye, Layers, Crosshair, Cpu, Activity } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Gamepad2, Sparkles, ArrowRight, Zap, ShieldCheck, Flame, Eye, Layers, Crosshair, Cpu, Activity, Play, Pause, Volume2, VolumeX } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 
 export const Hero = () => {
   const { setSelectedCategory, chromaMode, setChromaMode } = useShop();
   const [activeVisualMode, setActiveVisualMode] = useState('character'); // 'character' or 'garment'
   const [neonOverdrive, setNeonOverdrive] = useState(false);
+
+  // Video playback states
+  const [isCharPlaying, setIsCharPlaying] = useState(true);
+  const [isCharMuted, setIsCharMuted] = useState(true);
+  const charVideoRef = useRef(null);
+
+  const [isArmorPlaying, setIsArmorPlaying] = useState(true);
+  const [isArmorMuted, setIsArmorMuted] = useState(true);
+  const armorVideoRef = useRef(null);
+
+  const toggleCharPlay = (e) => {
+    e.stopPropagation();
+    if (charVideoRef.current) {
+      if (charVideoRef.current.paused) {
+        charVideoRef.current.play();
+        setIsCharPlaying(true);
+      } else {
+        charVideoRef.current.pause();
+        setIsCharPlaying(false);
+      }
+    }
+  };
+
+  const toggleCharMute = (e) => {
+    e.stopPropagation();
+    if (charVideoRef.current) {
+      charVideoRef.current.muted = !isCharMuted;
+      setIsCharMuted(!isCharMuted);
+    }
+  };
+
+  const toggleArmorPlay = (e) => {
+    e.stopPropagation();
+    if (armorVideoRef.current) {
+      if (armorVideoRef.current.paused) {
+        armorVideoRef.current.play();
+        setIsArmorPlaying(true);
+      } else {
+        armorVideoRef.current.pause();
+        setIsArmorPlaying(false);
+      }
+    }
+  };
+
+  const toggleArmorMute = (e) => {
+    e.stopPropagation();
+    if (armorVideoRef.current) {
+      armorVideoRef.current.muted = !isArmorMuted;
+      setIsArmorMuted(!isArmorMuted);
+    }
+  };
 
   const chromaOptions = [
     { id: 'cyan', label: 'CYBER CYAN', color: '#00f0ff' },
@@ -166,17 +217,43 @@ export const Hero = () => {
                   <div className="floating-corner corner-bl"></div>
                   <div className="floating-corner corner-br"></div>
                   
-                  <img 
-                    src="/images/gaming_hero_character.jpg" 
-                    alt="Pro Esports Gamer Player One"
-                    className="floating-img"
+                  {/* Video HUD Control Toolbar */}
+                  <div className="video-hud-toolbar" onClick={(e) => e.stopPropagation()}>
+                    <button 
+                      className="video-hud-btn" 
+                      onClick={toggleCharPlay}
+                      title={isCharPlaying ? 'Pause video' : 'Play video'}
+                      aria-label={isCharPlaying ? 'Pause video' : 'Play video'}
+                    >
+                      {isCharPlaying ? <Pause size={12} /> : <Play size={12} />}
+                    </button>
+                    <button 
+                      className="video-hud-btn" 
+                      onClick={toggleCharMute}
+                      title={isCharMuted ? 'Unmute audio' : 'Mute audio'}
+                      aria-label={isCharMuted ? 'Unmute audio' : 'Mute audio'}
+                    >
+                      {isCharMuted ? <VolumeX size={12} /> : <Volume2 size={12} />}
+                    </button>
+                  </div>
+
+                  <video 
+                    ref={charVideoRef}
+                    src="/videos/Sakai.mp4" 
+                    autoPlay 
+                    loop 
+                    muted={isCharMuted} 
+                    playsInline 
+                    className="floating-video"
+                    onPlay={() => setIsCharPlaying(true)}
+                    onPause={() => setIsCharPlaying(false)}
                   />
                   <div className="laser-scan-line"></div>
 
                   {/* Floating Gamer HUD Tags */}
                   <div className="float-badge badge-top">
                     <span className="dot-pulse"></span>
-                    <span>PLAYER ONE: AYAKA</span>
+                    <span>PLAYER ONE: SAKAI</span>
                   </div>
 
                   <div className="float-badge badge-bottom">
@@ -194,11 +271,40 @@ export const Hero = () => {
                   <div className="floating-corner corner-bl"></div>
                   <div className="floating-corner corner-br"></div>
 
-                  <img 
-                    src="/images/gaming_hero_armor.jpg" 
-                    alt="Legendary RGB Gaming Techwear Jacket"
-                    className="floating-img"
-                  />
+                  {/* Video HUD Control Toolbar (Magenta) */}
+                  <div className="video-hud-toolbar magenta" onClick={(e) => e.stopPropagation()}>
+                    <button 
+                      className="video-hud-btn" 
+                      onClick={toggleArmorPlay}
+                      title={isArmorPlaying ? 'Pause video' : 'Play video'}
+                      aria-label={isArmorPlaying ? 'Pause video' : 'Play video'}
+                    >
+                      {isArmorPlaying ? <Pause size={12} /> : <Play size={12} />}
+                    </button>
+                    <button 
+                      className="video-hud-btn" 
+                      onClick={toggleArmorMute}
+                      title={isArmorMuted ? 'Unmute audio' : 'Mute audio'}
+                      aria-label={isArmorMuted ? 'Unmute audio' : 'Mute audio'}
+                    >
+                      {isArmorMuted ? <VolumeX size={12} /> : <Volume2 size={12} />}
+                    </button>
+                  </div>
+
+                  <video 
+                    ref={armorVideoRef}
+                    src="/videos/spiderman_credits.mp4"
+                    autoPlay 
+                    loop 
+                    muted={isArmorMuted} 
+                    playsInline 
+                    className="floating-video"
+                    onPlay={() => setIsArmorPlaying(true)}
+                    onPause={() => setIsArmorPlaying(false)}
+                  >
+                    <source src="/videos/spiderman_credits.mp4" type="video/mp4" />
+                    <source src={encodeURI('/videos/Spiderman credits .mp4')} type="video/mp4" />
+                  </video>
                   <div className="laser-scan-line"></div>
 
                   <div className="float-badge badge-top">
@@ -207,7 +313,7 @@ export const Hero = () => {
                   </div>
 
                   <div className="float-badge badge-bottom">
-                    <span>CHROMA SYNC ACTIVE</span>
+                    <span>CHROMA SUIT ACTIVE</span>
                   </div>
                 </div>
 
