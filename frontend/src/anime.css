@@ -6,86 +6,76 @@
 /* ── 1. Scoped Design Tokens ────────────────────────────────────────────── */
 .radiant-app,
 .account-page-wrapper {
-  /* Core Dark Cyber Abyss */
-  --bg-primary: #070510;
-  --bg-secondary: #0d091e;
-  --bg-tertiary: #140f2d;
-  --bg-elevated: #1a1438;
-  --bg-card: rgba(16, 12, 34, 0.88);
-
-  /* Retro Vaporwave & 90s Mecha Neon Accents */
-  --anime-cyan: #00f0ff;
-  --anime-magenta: #ff2a85;
-  --anime-purple: #a855f7;
-  --anime-violet: #8b5cf6;
-  --anime-gold: #ffd15c;
-  --anime-amber: #ff9f1c;
-  --anime-emerald: #05ffa1;
-
-  --accent-gold: var(--anime-gold);
-  --accent-gold-hover: #ffe28a;
-  --accent-gold-glow: rgba(255, 209, 92, 0.35);
-  --accent-rose: var(--anime-magenta);
-  --accent-cyan: var(--anime-cyan);
-  --accent-emerald: var(--anime-emerald);
-
-  /* Typography */
-  --font-display: 'Orbitron', 'Space Grotesk', sans-serif;
-  --font-serif: 'Orbitron', 'Space Grotesk', serif;
-  --font-sans: 'Space Grotesk', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-
-  /* Glassmorphism & Cyber Borders */
-  --glass-bg: rgba(14, 10, 28, 0.78);
-  --glass-border: rgba(0, 240, 255, 0.16);
-  --glass-border-hover: rgba(255, 42, 133, 0.5);
-  --card-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 240, 255, 0.12);
-  --glow-shadow: 0 0 30px rgba(0, 240, 255, 0.35), 0 0 60px rgba(255, 42, 133, 0.2);
-
-  /* Gradients */
-  --gradient-vapor: linear-gradient(135deg, #00f0ff 0%, #a855f7 50%, #ff2a85 100%);
-  --gradient-cyber-glow: linear-gradient(90deg, #ff2a85, #00f0ff);
-  --gradient-gold: linear-gradient(135deg, #ffd15c 0%, #ff8c42 100%);
+  background: #ebe8e2;
+  color: #1d0d26;
+  position: relative;
 }
 
-/* ── Real-Time Battlestation Chroma RGB Modes ── */
+/* ── Real-Time Battlestation Chroma Modes ── */
+[data-chroma="marigold"] .radiant-app,
+[data-chroma="marigold"].account-page-wrapper,
+[data-chroma="cyan"] .radiant-app,
+[data-chroma="cyan"].account-page-wrapper {
+  --anime-cyan: #fbbf24 !important;
+  --anime-magenta: #f59e0b !important;
+  --gradient-vapor: linear-gradient(135deg, #fef3c7 0%, #fbbf24 50%, #f59e0b 100%) !important;
+  --glass-border: rgba(245, 158, 11, 0.3) !important;
+  --glass-border-hover: rgba(245, 158, 11, 0.65) !important;
+  --glow-shadow: 0 0 30px rgba(245, 158, 11, 0.45), 0 0 60px rgba(217, 119, 6, 0.25) !important;
+}
+
+[data-chroma="silver"] .radiant-app,
+[data-chroma="silver"].account-page-wrapper {
+  --anime-cyan: #dbe4ee !important;
+  --anime-magenta: #f0f4f8 !important;
+  --gradient-vapor: linear-gradient(135deg, #ffffff 0%, #dbe4ee 50%, #9cb3c9 100%) !important;
+  --glass-border: rgba(219, 228, 238, 0.35) !important;
+  --glass-border-hover: rgba(219, 228, 238, 0.7) !important;
+  --glow-shadow: 0 0 30px rgba(219, 228, 238, 0.45), 0 0 60px rgba(255, 255, 255, 0.2) !important;
+}
+
+[data-chroma="aubergine"] .radiant-app,
+[data-chroma="aubergine"].account-page-wrapper,
+[data-chroma="purple"] .radiant-app,
+[data-chroma="purple"].account-page-wrapper {
+  --anime-cyan: #c084fc !important;
+  --anime-magenta: #8b3fb0 !important;
+  --gradient-vapor: linear-gradient(135deg, #e9d5ff 0%, #c084fc 50%, #8b3fb0 100%) !important;
+  --glass-border: rgba(192, 132, 252, 0.35) !important;
+  --glass-border-hover: rgba(192, 132, 252, 0.7) !important;
+  --glow-shadow: 0 0 30px rgba(192, 132, 252, 0.45), 0 0 60px rgba(139, 63, 176, 0.3) !important;
+}
+
+[data-chroma="amber"] .radiant-app,
+[data-chroma="amber"].account-page-wrapper,
+[data-chroma="red"] .radiant-app,
+[data-chroma="red"].account-page-wrapper {
+  --anime-cyan: #f59e0b !important;
+  --anime-magenta: #ea580c !important;
+  --gradient-vapor: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%) !important;
+  --glass-border: rgba(234, 88, 12, 0.35) !important;
+  --glass-border-hover: rgba(234, 88, 12, 0.7) !important;
+  --glow-shadow: 0 0 30px rgba(245, 158, 11, 0.4), 0 0 60px rgba(234, 88, 12, 0.3) !important;
+}
+
 [data-chroma="green"] .radiant-app,
 [data-chroma="green"].account-page-wrapper {
   --anime-cyan: #00ff66 !important;
   --anime-magenta: #00e676 !important;
-  --gradient-vapor: linear-gradient(135deg, #00ff66 0%, #00f0ff 100%) !important;
+  --gradient-vapor: linear-gradient(135deg, #00ff66 0%, #dbe4ee 100%) !important;
   --glass-border: rgba(0, 255, 102, 0.25) !important;
   --glass-border-hover: rgba(0, 255, 102, 0.6) !important;
-  --glow-shadow: 0 0 30px rgba(0, 255, 102, 0.4), 0 0 60px rgba(0, 240, 255, 0.25) !important;
-}
-
-[data-chroma="purple"] .radiant-app,
-[data-chroma="purple"].account-page-wrapper {
-  --anime-cyan: #a855f7 !important;
-  --anime-magenta: #f43f5e !important;
-  --gradient-vapor: linear-gradient(135deg, #a855f7 0%, #f43f5e 100%) !important;
-  --glass-border: rgba(168, 85, 247, 0.25) !important;
-  --glass-border-hover: rgba(244, 63, 94, 0.6) !important;
-  --glow-shadow: 0 0 30px rgba(168, 85, 247, 0.4), 0 0 60px rgba(244, 63, 94, 0.25) !important;
-}
-
-[data-chroma="red"] .radiant-app,
-[data-chroma="red"].account-page-wrapper {
-  --anime-cyan: #ff0055 !important;
-  --anime-magenta: #ff5400 !important;
-  --gradient-vapor: linear-gradient(135deg, #ff0055 0%, #ff5400 100%) !important;
-  --glass-border: rgba(255, 0, 85, 0.25) !important;
-  --glass-border-hover: rgba(255, 84, 0, 0.6) !important;
-  --glow-shadow: 0 0 30px rgba(255, 0, 85, 0.4), 0 0 60px rgba(255, 84, 0, 0.25) !important;
+  --glow-shadow: 0 0 30px rgba(0, 255, 102, 0.4), 0 0 60px rgba(219, 228, 238, 0.25) !important;
 }
 
 [data-chroma="spectrum"] .radiant-app,
 [data-chroma="spectrum"].account-page-wrapper {
-  --anime-cyan: #00f0ff;
-  --anime-magenta: #ff0055;
-  --gradient-vapor: linear-gradient(135deg, #ff0055 0%, #00ff66 50%, #00f0ff 100%) !important;
-  --glass-border: rgba(0, 240, 255, 0.3) !important;
-  --glass-border-hover: rgba(255, 0, 85, 0.6) !important;
-  --glow-shadow: 0 0 30px rgba(0, 240, 255, 0.4), 0 0 60px rgba(255, 0, 85, 0.3) !important;
+  --anime-cyan: #dbe4ee;
+  --anime-magenta: #f59e0b;
+  --gradient-vapor: linear-gradient(135deg, #ffffff 0%, #dbe4ee 30%, #fbbf24 60%, #8b3fb0 100%) !important;
+  --glass-border: rgba(219, 228, 238, 0.35) !important;
+  --glass-border-hover: rgba(245, 158, 11, 0.65) !important;
+  --glow-shadow: 0 0 30px rgba(245, 158, 11, 0.45), 0 0 60px rgba(139, 63, 176, 0.35) !important;
 }
 
 /* Light Synthwave Mode */
@@ -123,11 +113,15 @@
   content: "";
   position: fixed;
   inset: 0;
-  background: linear-gradient(rgba(10, 6, 22, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
-  background-size: 100% 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(100% / 12 - 1px),
+    rgba(29, 13, 38, 0.05) calc(100% / 12 - 1px),
+    rgba(29, 13, 38, 0.05) calc(100% / 12)
+  );
   pointer-events: none;
   z-index: 990;
-  opacity: 0.12;
 }
 
 /* ── 3. Typography & Global Brand Identity ──────────────────────────────── */
@@ -191,13 +185,18 @@
 }
 
 .radiant-app .footer-section {
+  background: #160a1f;
+  border-top: 1px solid rgba(245, 158, 11, 0.25);
+  box-shadow: 0 -10px 30px rgba(29, 13, 38, 0.2);
   padding: 2.5rem 0 2rem;
+  color: #ebe8e2;
 }
 
 /* ── 4. Main Navbar Enhancements ────────────────────────────────────────── */
 .radiant-app .main-navbar {
-  border-bottom: 1px solid rgba(0, 240, 255, 0.2);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 240, 255, 0.08);
+  background: rgba(235, 232, 226, 0.88);
+  border-bottom: 1px solid rgba(29, 13, 38, 0.1);
+  box-shadow: 0 4px 20px rgba(29, 13, 38, 0.05);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -216,13 +215,13 @@
   font-family: var(--font-display);
   font-weight: 900;
   font-size: 1.15rem;
-  background: var(--gradient-vapor);
+  background: linear-gradient(135deg, #1d0d26 0%, #3d1a4a 60%, #f59e0b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   letter-spacing: 0.12em;
   line-height: 1;
-  text-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+  text-shadow: none;
   margin: 0;
 }
 
@@ -239,13 +238,13 @@
 
 .radiant-app .logo-emblem {
   position: relative;
-  filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.6));
+  filter: drop-shadow(0 0 8px rgba(219, 228, 238, 0.6));
   animation: pulse-anime-glow 3s infinite alternate ease-in-out;
 }
 
 @keyframes pulse-anime-glow {
-  0% { filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.5)); }
-  100% { filter: drop-shadow(0 0 14px rgba(255, 42, 133, 0.7)); }
+  0% { filter: drop-shadow(0 0 6px rgba(219, 228, 238, 0.5)); }
+  100% { filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.7)); }
 }
 
 .radiant-app .desktop-nav-links .nav-link {
@@ -257,11 +256,11 @@
   position: relative;
   transition: all var(--transition-fast);
   white-space: nowrap;
+  color: #1d0d26;
 }
 
 .radiant-app .desktop-nav-links .nav-link:hover {
-  color: var(--anime-cyan);
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+  color: #f59e0b;
   transform: translateY(-1px);
 }
 
@@ -273,12 +272,12 @@
 .radiant-app .action-btn {
   width: 38px;
   height: 38px;
-  background: rgba(18, 14, 38, 0.9);
-  border: 1px solid rgba(0, 240, 255, 0.35);
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(29, 13, 38, 0.15);
+  box-shadow: 0 2px 8px rgba(29, 13, 38, 0.05);
   clip-path: polygon(6px 0%, 100% 0%, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0% 100%, 0% 6px);
   border-radius: 0;
-  color: var(--anime-cyan);
+  color: #1d0d26;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -287,18 +286,18 @@
 }
 
 .radiant-app .action-btn:hover {
-  border-color: var(--anime-cyan);
-  box-shadow: 0 0 16px rgba(0, 240, 255, 0.5);
-  color: #ffffff;
+  border-color: #f59e0b;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
+  color: #f59e0b;
   transform: translateY(-1px);
 }
 
 /* ── 5. Cart & Auth Buttons ─────────────────────────────────────────────── */
 .radiant-app .cart-trigger-btn,
 .radiant-app .wishlist-trigger-btn {
-  background: rgba(18, 14, 38, 0.9);
-  border: 1px solid rgba(0, 240, 255, 0.35);
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(29, 13, 38, 0.15);
+  box-shadow: 0 2px 8px rgba(29, 13, 38, 0.05);
   clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
   border-radius: 0;
   white-space: nowrap;
@@ -309,12 +308,13 @@
   gap: 0.5rem;
   padding: 0 0.95rem;
   box-sizing: border-box;
+  color: #1d0d26;
 }
 
 .radiant-app .cart-trigger-btn:hover,
 .radiant-app .wishlist-trigger-btn:hover {
-  border-color: var(--anime-cyan);
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.5), 0 0 30px rgba(255, 42, 133, 0.3);
+  border-color: #f59e0b;
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
   transform: translateY(-2px);
 }
 
@@ -322,12 +322,12 @@
 .radiant-app .wishlist-badge {
   background: var(--anime-magenta);
   color: #ffffff;
-  box-shadow: 0 0 10px rgba(255, 42, 133, 0.8);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
 }
 
 .radiant-app .cart-total-text,
 .radiant-app .wishlist-total-text {
-  color: var(--anime-cyan);
+  color: #1d0d26;
   font-family: var(--font-display);
   font-size: 0.76rem;
   font-weight: 800;
@@ -335,36 +335,36 @@
 }
 
 .radiant-app .nav-auth-btn {
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(255, 42, 133, 0.12));
-  border: 1px solid var(--anime-cyan);
-  color: var(--anime-cyan);
+  background: #1d0d26;
+  border: 1px solid #1d0d26;
+  color: #f5f3ee;
   clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
   border-radius: 0;
   font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+  box-shadow: 0 2px 10px rgba(29, 13, 38, 0.2);
   white-space: nowrap;
 }
 
 .radiant-app .nav-auth-btn:hover {
-  background: var(--gradient-vapor);
-  color: #05030a;
-  border-color: #ffffff;
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.6), 0 0 35px rgba(255, 42, 133, 0.4);
+  background: #2b1335;
+  color: #fbbf24;
+  border-color: #f59e0b;
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
   transform: translateY(-2px);
 }
 
 .radiant-app .nav-profile-avatar-btn {
   border: 2px solid var(--anime-cyan);
-  background: linear-gradient(135deg, #1b1236, #090615);
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.4), inset 0 0 10px rgba(255, 42, 133, 0.3);
+  background: linear-gradient(135deg, #2b143a, #140a1a);
+  box-shadow: 0 0 15px rgba(219, 228, 238, 0.4), inset 0 0 10px rgba(245, 158, 11, 0.3);
 }
 
 .radiant-app .nav-profile-avatar-btn:hover {
   border-color: var(--anime-magenta);
-  box-shadow: 0 0 25px rgba(255, 42, 133, 0.7);
+  box-shadow: 0 0 25px rgba(245, 158, 11, 0.7);
   transform: scale(1.1);
 }
 
@@ -455,16 +455,16 @@
 
 /* Cyberpunk Mobile Drawer Enhancements */
 .radiant-app .mobile-menu-drawer {
-  background: rgba(10, 6, 24, 0.98);
+  background: rgba(17, 8, 21, 0.98);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border-bottom: 2px solid rgba(0, 240, 255, 0.4);
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 240, 255, 0.15);
+  border-bottom: 2px solid rgba(219, 228, 238, 0.4);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(219, 228, 238, 0.15);
 }
 
 .radiant-app .mobile-menu-title {
   color: var(--anime-cyan);
-  text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+  text-shadow: 0 0 8px rgba(219, 228, 238, 0.5);
   font-family: var(--font-display);
 }
 
@@ -481,16 +481,16 @@
 .radiant-app .mobile-nav-link {
   color: rgba(240, 240, 255, 0.9);
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(0, 240, 255, 0.1);
+  border: 1px solid rgba(219, 228, 238, 0.1);
   transition: all 0.2s ease;
 }
 
 .radiant-app .mobile-nav-link:hover,
 .radiant-app .mobile-nav-link:active {
-  background: rgba(0, 240, 255, 0.1);
+  background: rgba(219, 228, 238, 0.1);
   border-color: var(--anime-cyan);
   color: var(--anime-cyan);
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+  text-shadow: 0 0 10px rgba(219, 228, 238, 0.5);
   padding-left: 1.25rem;
 }
 
@@ -501,8 +501,8 @@
 }
 
 .radiant-app .mobile-currency-select {
-  background: rgba(18, 14, 38, 0.95);
-  border: 1px solid rgba(0, 240, 255, 0.4);
+  background: rgba(29, 14, 37, 0.95);
+  border: 1px solid rgba(219, 228, 238, 0.4);
   color: var(--anime-cyan);
   padding: 0.45rem 0.75rem;
   border-radius: 4px;
@@ -515,27 +515,27 @@
 }
 
 .radiant-app .mobile-theme-btn {
-  background: rgba(18, 14, 38, 0.9);
-  border: 1px solid rgba(0, 240, 255, 0.4);
+  background: rgba(29, 14, 37, 0.9);
+  border: 1px solid rgba(219, 228, 238, 0.4);
   color: var(--anime-cyan);
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+  box-shadow: 0 0 10px rgba(219, 228, 238, 0.15);
 }
 
 .radiant-app .mobile-theme-btn:hover {
-  background: rgba(0, 240, 255, 0.18);
+  background: rgba(219, 228, 238, 0.18);
   border-color: var(--anime-cyan);
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
+  box-shadow: 0 0 18px rgba(219, 228, 238, 0.5);
 }
 
 .radiant-app .mobile-auth-btn {
   background: var(--gradient-vapor);
   border: 1px solid #ffffff;
   color: #05030a;
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+  box-shadow: 0 0 15px rgba(219, 228, 238, 0.4);
 }
 
 .radiant-app .mobile-auth-btn:hover {
-  box-shadow: 0 0 25px rgba(0, 240, 255, 0.7), 0 0 35px rgba(255, 42, 133, 0.5);
+  box-shadow: 0 0 25px rgba(219, 228, 238, 0.7), 0 0 35px rgba(245, 158, 11, 0.5);
   transform: translateY(-2px);
 }
 
@@ -549,7 +549,7 @@
   width: 100%;
   overflow: hidden;
   padding: 2.25rem 0 1.25rem;
-  background: radial-gradient(circle at 75% 40%, rgba(255, 42, 133, 0.12) 0%, rgba(0, 240, 255, 0.08) 35%, transparent 70%);
+  background: radial-gradient(circle at 75% 40%, rgba(245, 158, 11, 0.14) 0%, rgba(235, 232, 226, 0.5) 45%, #ebe8e2 80%);
 }
 
 .radiant-app .hero-full-container {
@@ -575,9 +575,9 @@
   right: -20%;
   height: 240px;
   background: 
-    linear-gradient(transparent 0%, #070510 95%),
-    repeating-linear-gradient(90deg, rgba(0, 240, 255, 0.16) 0px, rgba(0, 240, 255, 0.16) 1px, transparent 1px, transparent 60px),
-    repeating-linear-gradient(0deg, rgba(255, 42, 133, 0.18) 0px, rgba(255, 42, 133, 0.18) 1px, transparent 1px, transparent 40px);
+    linear-gradient(transparent 0%, #ebe8e2 95%),
+    repeating-linear-gradient(90deg, rgba(29, 13, 38, 0.05) 0px, rgba(29, 13, 38, 0.05) 1px, transparent 1px, transparent 60px),
+    repeating-linear-gradient(0deg, rgba(245, 158, 11, 0.1) 0px, rgba(245, 158, 11, 0.1) 1px, transparent 1px, transparent 40px);
   perspective: 450px;
   transform-origin: bottom;
   transform: rotateX(60deg);
@@ -602,9 +602,9 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.35rem 0.95rem;
-  background: rgba(0, 240, 255, 0.12);
+  background: rgba(219, 228, 238, 0.12);
   border: 1px solid var(--anime-cyan);
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+  box-shadow: 0 0 15px rgba(219, 228, 238, 0.3);
   font-family: var(--font-display);
   font-size: 0.7rem;
   font-weight: 800;
@@ -634,27 +634,27 @@
   font-weight: 900;
   line-height: 1.12;
   letter-spacing: 0.03em;
-  color: #ffffff;
-  text-shadow: 0 0 25px rgba(0, 0, 0, 0.8), 0 0 35px rgba(0, 240, 255, 0.25);
+  color: #1d0d26;
+  text-shadow: 0 4px 20px rgba(29, 13, 38, 0.08);
   margin-bottom: 0.65rem;
 }
 
 .radiant-app .hero-neon-gradient {
-  background: var(--gradient-vapor);
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 35%, #d97706 70%, #1d0d26 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   display: inline-block;
-  text-shadow: 0 0 35px rgba(255, 42, 133, 0.45);
+  text-shadow: 0 0 35px rgba(245, 158, 11, 0.45);
 }
 
 .radiant-app .hero-subtitle {
   font-size: 0.96rem;
   line-height: 1.55;
-  color: rgba(230, 225, 245, 0.85);
+  color: #4e3b5a;
   max-width: 620px;
   margin-bottom: 1.15rem;
-  border-left: 3px solid var(--anime-magenta);
+  border-left: 3px solid #f59e0b;
   padding-left: 1rem;
 }
 
@@ -671,7 +671,7 @@
   font-family: var(--font-display);
   font-size: 0.68rem;
   font-weight: 800;
-  color: var(--anime-cyan);
+  color: #1d0d26;
   letter-spacing: 0.12em;
 }
 
@@ -679,9 +679,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: rgba(18, 14, 38, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(29, 13, 38, 0.15);
+  color: #1d0d26;
   font-family: var(--font-display);
   font-size: 0.68rem;
   font-weight: 700;
@@ -693,9 +693,10 @@
 }
 
 .radiant-app .hero-chip-btn:hover {
-  background: rgba(0, 240, 255, 0.2);
-  border-color: var(--anime-cyan);
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+  background: #1d0d26;
+  border-color: #1d0d26;
+  color: #fbbf24;
+  box-shadow: 0 4px 15px rgba(29, 13, 38, 0.2);
   transform: translateY(-2px);
 }
 
@@ -736,7 +737,7 @@
   gap: 1.75rem;
   padding-top: 0.85rem;
   margin-top: 0.85rem;
-  border-top: 1px solid rgba(0, 240, 255, 0.18);
+  border-top: 1px solid rgba(219, 228, 238, 0.18);
 }
 
 .radiant-app .metric-item {
@@ -758,9 +759,9 @@
 
 .radiant-app .floating-showcase-container {
   position: relative;
-  background: linear-gradient(145deg, rgba(22, 16, 48, 0.88), rgba(10, 6, 26, 0.94));
-  border: 1px solid rgba(0, 240, 255, 0.35);
-  box-shadow: 0 0 35px rgba(0, 240, 255, 0.2), 0 0 70px rgba(255, 42, 133, 0.15);
+  background: linear-gradient(145deg, rgba(37, 18, 48, 0.88), rgba(17, 8, 21, 0.94));
+  border: 1px solid rgba(219, 228, 238, 0.35);
+  box-shadow: 0 0 35px rgba(219, 228, 238, 0.2), 0 0 70px rgba(245, 158, 11, 0.15);
   clip-path: polygon(18px 0%, 100% 0%, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0% 100%, 0% 18px);
   padding: 1.25rem;
 }
@@ -778,8 +779,8 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  background: rgba(10, 6, 22, 0.8);
-  border: 1px solid rgba(0, 240, 255, 0.25);
+  background: rgba(17, 8, 21, 0.8);
+  border: 1px solid rgba(219, 228, 238, 0.25);
   padding: 0.25rem;
   border-radius: 4px;
 }
@@ -815,7 +816,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: rgba(255, 42, 133, 0.12);
+  background: rgba(245, 158, 11, 0.12);
   border: 1px solid var(--anime-magenta);
   color: var(--anime-magenta);
   font-family: var(--font-display);
@@ -843,8 +844,8 @@
   gap: 0.5rem;
   margin-bottom: 0.75rem;
   padding: 0.35rem 0.65rem;
-  background: rgba(10, 6, 22, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.2);
+  background: rgba(17, 8, 21, 0.85);
+  border: 1px solid rgba(219, 228, 238, 0.2);
   border-radius: 4px;
   flex-wrap: wrap;
 }
@@ -868,7 +869,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  background: rgba(18, 14, 38, 0.8);
+  background: rgba(29, 14, 37, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: rgba(230, 225, 245, 0.8);
   font-family: var(--font-display);
@@ -883,13 +884,13 @@
 .radiant-app .chroma-btn:hover {
   border-color: var(--anime-cyan);
   color: #fff;
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+  box-shadow: 0 0 10px rgba(219, 228, 238, 0.4);
 }
 
 .radiant-app .chroma-btn.active {
   border-color: var(--anime-cyan);
   color: #fff;
-  background: rgba(0, 240, 255, 0.2);
+  background: rgba(219, 228, 238, 0.2);
   box-shadow: 0 0 12px var(--anime-cyan);
 }
 
@@ -901,15 +902,15 @@
 }
 
 .radiant-app .dot-spectrum {
-  background: linear-gradient(135deg, #ff0055, #00ff66, #00f0ff);
-  box-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+  background: linear-gradient(135deg, #ff0055, #00ff66, #dbe4ee);
+  box-shadow: 0 0 8px rgba(219, 228, 238, 0.8);
 }
 
 .radiant-app .gamer-hud-bar {
-  background: rgba(14, 10, 28, 0.7);
-  border: 1px solid rgba(0, 240, 255, 0.25);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(29, 13, 38, 0.12);
   padding: 0.5rem 0.85rem;
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.08);
+  box-shadow: 0 4px 20px rgba(29, 13, 38, 0.06);
 }
 
 /* Stage Viewport for Floating Cards */
@@ -924,9 +925,9 @@
   position: absolute;
   border-radius: 4px;
   overflow: hidden;
-  border: 1px solid rgba(0, 240, 255, 0.4);
-  background: #090615;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8), 0 0 25px rgba(0, 240, 255, 0.25);
+  border: 1px solid rgba(219, 228, 238, 0.4);
+  background: #140a1a;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8), 0 0 25px rgba(219, 228, 238, 0.25);
   cursor: pointer;
   transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -974,8 +975,8 @@
 
 .radiant-app .video-hud-btn {
   background: rgba(3, 7, 18, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.4);
-  color: var(--anime-cyan, #00f0ff);
+  border: 1px solid rgba(219, 228, 238, 0.4);
+  color: var(--anime-cyan, #dbe4ee);
   padding: 4px 6px;
   border-radius: 4px;
   font-family: 'Rajdhani', sans-serif;
@@ -989,22 +990,22 @@
 }
 
 .radiant-app .video-hud-btn:hover {
-  background: var(--anime-cyan, #00f0ff);
+  background: var(--anime-cyan, #dbe4ee);
   color: #030712;
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
-  border-color: var(--anime-cyan, #00f0ff);
+  box-shadow: 0 0 12px rgba(219, 228, 238, 0.7);
+  border-color: var(--anime-cyan, #dbe4ee);
 }
 
 .radiant-app .video-hud-toolbar.magenta .video-hud-btn {
-  border-color: rgba(255, 42, 133, 0.45);
-  color: var(--anime-magenta, #ff2a85);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: var(--anime-magenta, #f59e0b);
 }
 
 .radiant-app .video-hud-toolbar.magenta .video-hud-btn:hover {
-  background: var(--anime-magenta, #ff2a85);
+  background: var(--anime-magenta, #f59e0b);
   color: #030712;
-  box-shadow: 0 0 12px rgba(255, 42, 133, 0.7);
-  border-color: var(--anime-magenta, #ff2a85);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+  border-color: var(--anime-magenta, #f59e0b);
 }
 
 
@@ -1021,7 +1022,7 @@
   opacity: 1;
   animation: floatCharacter 5s ease-in-out infinite;
   border-color: var(--anime-cyan);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.9), 0 0 35px rgba(0, 240, 255, 0.4);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.9), 0 0 35px rgba(219, 228, 238, 0.4);
 }
 
 .radiant-app .floating-character-card.card-subdued {
@@ -1041,8 +1042,8 @@
   height: 280px;
   bottom: 10px;
   right: 2%;
-  border-color: rgba(255, 42, 133, 0.5);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.85), 0 0 25px rgba(255, 42, 133, 0.3);
+  border-color: rgba(245, 158, 11, 0.5);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.85), 0 0 25px rgba(245, 158, 11, 0.3);
 }
 
 .radiant-app .floating-garment-card.card-focused {
@@ -1053,7 +1054,7 @@
   right: 5%;
   opacity: 1;
   border-color: var(--anime-magenta);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.9), 0 0 40px rgba(255, 42, 133, 0.45);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.9), 0 0 40px rgba(245, 158, 11, 0.45);
   animation: floatGarment 5.5s ease-in-out infinite;
 }
 
@@ -1107,8 +1108,8 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, transparent, #00f0ff, #ff2a85, transparent);
-  box-shadow: 0 0 15px #00f0ff;
+  background: linear-gradient(90deg, transparent, #dbe4ee, #f59e0b, transparent);
+  box-shadow: 0 0 15px #dbe4ee;
   pointer-events: none;
   animation: laserScanLine 3.5s infinite linear;
 }
@@ -1128,7 +1129,7 @@
   gap: 0.45rem;
   background: rgba(14, 10, 32, 0.88);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(0, 240, 255, 0.4);
+  border: 1px solid rgba(219, 228, 238, 0.4);
   font-family: var(--font-display);
   font-size: 0.65rem;
   font-weight: 800;
@@ -1148,7 +1149,7 @@
 .radiant-app .float-badge.badge-bottom {
   bottom: 12px;
   right: 12px;
-  border-color: rgba(255, 42, 133, 0.4);
+  border-color: rgba(245, 158, 11, 0.4);
   color: var(--anime-magenta);
 }
 
@@ -1169,11 +1170,11 @@
 /* Overdrive Neon Glow on Stage & Ambience */
 .radiant-app .glow-overdrive {
   border-color: var(--anime-cyan) !important;
-  box-shadow: 0 0 40px rgba(0, 240, 255, 0.6), 0 0 80px rgba(255, 42, 133, 0.4) !important;
+  box-shadow: 0 0 40px rgba(219, 228, 238, 0.6), 0 0 80px rgba(245, 158, 11, 0.4) !important;
 }
 
 .radiant-app .aura-overdrive {
-  background: radial-gradient(circle at 60% 40%, rgba(0, 240, 255, 0.25) 0%, rgba(255, 42, 133, 0.2) 40%, transparent 75%) !important;
+  background: radial-gradient(circle at 60% 40%, rgba(219, 228, 238, 0.25) 0%, rgba(245, 158, 11, 0.2) 40%, transparent 75%) !important;
 }
 
 /* Floating Bottom HUD Ticker */
@@ -1183,7 +1184,7 @@
   justify-content: space-between;
   margin-top: 0.85rem;
   padding-top: 0.75rem;
-  border-top: 1px solid rgba(0, 240, 255, 0.2);
+  border-top: 1px solid rgba(219, 228, 238, 0.2);
 }
 
 .radiant-app .hud-metric {
@@ -1228,10 +1229,10 @@
 
 /* Marquee Cyber Ticker */
 .radiant-app .brand-ticker-bar {
-  background: linear-gradient(90deg, #100b28, #180f3a);
-  border-top: 1px solid rgba(0, 240, 255, 0.3);
-  border-bottom: 1px solid rgba(255, 42, 133, 0.3);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
+  background: #e2ded7;
+  border-top: 1px solid rgba(29, 13, 38, 0.1);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+  box-shadow: none;
   padding: 0.5rem 0;
   margin-top: 1.25rem;
   width: 100%;
@@ -1242,8 +1243,8 @@
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: var(--anime-cyan);
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+  color: #1d0d26;
+  text-shadow: none;
 }
 
 /* ── 7. Category Pills with Minimal Badges ──────────────────────────────── */
@@ -1253,9 +1254,9 @@
 }
 
 .radiant-app .category-pill {
-  background: rgba(18, 14, 38, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.25);
-  color: rgba(230, 225, 245, 0.85);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(29, 13, 38, 0.14);
+  color: #1d0d26;
   font-family: var(--font-display);
   font-size: 0.72rem;
   font-weight: 700;
@@ -1267,17 +1268,17 @@
 }
 
 .radiant-app .category-pill:hover {
-  border-color: var(--anime-cyan);
-  color: #ffffff;
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.35);
+  border-color: #f59e0b;
+  color: #f59e0b;
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
   transform: translateY(-2px);
 }
 
 .radiant-app .category-pill--active {
-  background: var(--gradient-vapor);
-  color: #06040d;
-  border-color: #ffffff;
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.6), 0 0 35px rgba(255, 42, 133, 0.4);
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 60%, #d97706 100%);
+  color: #1d0d26;
+  border-color: #f59e0b;
+  box-shadow: 0 4px 20px rgba(245, 158, 11, 0.45);
 }
 
 /* ── 8. Full-Width Catalog & Dynamic Controls Bar ────────────────────────── */
@@ -1314,9 +1315,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: rgba(18, 14, 38, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.25);
-  color: rgba(230, 225, 245, 0.85);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(29, 13, 38, 0.14);
+  color: #1d0d26;
   font-family: var(--font-display);
   font-size: 0.7rem;
   font-weight: 700;
@@ -1330,22 +1331,22 @@
 .radiant-app .quick-tag-chip:hover {
   border-color: var(--anime-cyan);
   color: #ffffff;
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+  box-shadow: 0 0 12px rgba(219, 228, 238, 0.35);
   transform: translateY(-2px);
 }
 
 .radiant-app .quick-tag-chip.active {
-  background: rgba(0, 240, 255, 0.2);
+  background: rgba(219, 228, 238, 0.2);
   border-color: var(--anime-cyan);
   color: var(--anime-cyan);
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+  box-shadow: 0 0 15px rgba(219, 228, 238, 0.5);
 }
 
 /* Catalog Controls Bar */
 .radiant-app .catalog-controls-bar {
-  background: rgba(18, 14, 38, 0.9);
-  border: 1px solid rgba(0, 240, 255, 0.28);
-  box-shadow: 0 0 25px rgba(0, 240, 255, 0.12);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(29, 13, 38, 0.12);
+  box-shadow: 0 4px 20px rgba(29, 13, 38, 0.05);
   clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px);
   border-radius: 0;
   display: flex;
@@ -1362,8 +1363,8 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  background: rgba(10, 6, 22, 0.8);
-  border: 1px solid rgba(0, 240, 255, 0.3);
+  background: rgba(17, 8, 21, 0.8);
+  border: 1px solid rgba(219, 228, 238, 0.3);
   padding: 0.25rem;
   border-radius: 4px;
 }
@@ -1409,9 +1410,9 @@
 
 /* ── 9. Product Cards — Holographic Mecha Techwear ──────────────────────── */
 .radiant-app .mecha-product-card {
-  background: rgba(16, 12, 34, 0.92);
-  border: 1px solid rgba(0, 240, 255, 0.22);
-  box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 240, 255, 0.08);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(29, 13, 38, 0.12);
+  box-shadow: 0 15px 35px -10px rgba(29, 13, 38, 0.08), 0 0 1px 1px rgba(29, 13, 38, 0.04);
   clip-path: polygon(14px 0%, 100% 0%, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0% 100%, 0% 14px);
   border-radius: 0;
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1424,7 +1425,7 @@
   position: absolute;
   width: 10px;
   height: 10px;
-  border-color: rgba(0, 240, 255, 0.4);
+  border-color: rgba(219, 228, 238, 0.4);
   border-style: solid;
   pointer-events: none;
   z-index: 15;
@@ -1449,7 +1450,7 @@
   left: -150%;
   width: 80%;
   height: 100%;
-  background: linear-gradient(115deg, transparent, rgba(0, 240, 255, 0.3), rgba(255, 42, 133, 0.35), transparent);
+  background: linear-gradient(115deg, transparent, rgba(219, 228, 238, 0.3), rgba(245, 158, 11, 0.35), transparent);
   transform: skewX(-25deg);
   pointer-events: none;
   z-index: 18;
@@ -1469,14 +1470,14 @@
 
 .radiant-app .mecha-product-card:hover {
   border-color: var(--anime-cyan);
-  box-shadow: 0 0 30px rgba(0, 240, 255, 0.4), 0 0 60px rgba(255, 42, 133, 0.25);
+  box-shadow: 0 0 30px rgba(219, 228, 238, 0.4), 0 0 60px rgba(245, 158, 11, 0.25);
   transform: translateY(-7px) scale(1.015);
 }
 
 .radiant-app .card-img-scanline {
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(0, 240, 255, 0.06) 50%);
+  background: linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(219, 228, 238, 0.06) 50%);
   background-size: 100% 4px;
   pointer-events: none;
   z-index: 5;
@@ -1491,33 +1492,33 @@
   font-size: 0.96rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #ffffff;
+  color: #1d0d26;
 }
 
 .radiant-app .price-current {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.15rem;
-  color: var(--anime-gold);
-  text-shadow: 0 0 10px rgba(255, 209, 92, 0.45);
+  color: #d97706;
+  text-shadow: none;
 }
 
 .radiant-app .badge-gold {
-  background: rgba(255, 42, 133, 0.15);
+  background: rgba(245, 158, 11, 0.15);
   border: 1px solid var(--anime-magenta);
   color: var(--anime-magenta);
-  box-shadow: 0 0 10px rgba(255, 42, 133, 0.4);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
 }
 
 .radiant-app .badge-new {
-  background: rgba(0, 240, 255, 0.15);
+  background: rgba(219, 228, 238, 0.15);
   border: 1px solid var(--anime-cyan);
   color: var(--anime-cyan);
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+  box-shadow: 0 0 10px rgba(219, 228, 238, 0.4);
 }
 
 .radiant-app .stock-alert-badge {
-  background: rgba(255, 42, 133, 0.2);
+  background: rgba(245, 158, 11, 0.2);
   border: 1px solid var(--anime-magenta);
   color: #ff559d;
   font-family: var(--font-display);
@@ -1527,8 +1528,8 @@
 
 /* ── 10. Lookbook Stage ─────────────────────────────────────────────────── */
 .radiant-app .lookbook-visual-stage {
-  border: 1px solid rgba(0, 240, 255, 0.25);
-  box-shadow: 0 0 30px rgba(0, 240, 255, 0.15);
+  border: 1px solid rgba(219, 228, 238, 0.25);
+  box-shadow: 0 0 30px rgba(219, 228, 238, 0.15);
   clip-path: polygon(14px 0%, 100% 0%, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0% 100%, 0% 14px);
   border-radius: 0;
 }
@@ -1542,8 +1543,8 @@
 }
 
 .radiant-app .lookbook-tab-btn {
-  background: rgba(18, 14, 38, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.2);
+  background: rgba(29, 14, 37, 0.85);
+  border: 1px solid rgba(219, 228, 238, 0.2);
   color: var(--text-muted);
   clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
   border-radius: 0;
@@ -1554,7 +1555,7 @@
   background: var(--gradient-vapor);
   color: #06040d;
   border-color: #ffffff;
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+  box-shadow: 0 0 20px rgba(219, 228, 238, 0.5);
 }
 
 .radiant-app .lookbook-pin-pulse {
@@ -1570,9 +1571,9 @@
 }
 
 .radiant-app .pillar-card {
-  background: rgba(18, 14, 38, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.18);
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.08);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(29, 13, 38, 0.12);
+  box-shadow: 0 10px 25px -5px rgba(29, 13, 38, 0.06);
   clip-path: polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px);
   border-radius: 0;
   padding: 1.35rem 1.15rem;
@@ -1580,15 +1581,15 @@
 
 .radiant-app .pillar-card:hover {
   border-color: var(--anime-magenta);
-  box-shadow: 0 0 25px rgba(255, 42, 133, 0.35);
+  box-shadow: 0 0 25px rgba(245, 158, 11, 0.35);
   transform: translateY(-4px);
 }
 
 .radiant-app .pillar-icon-box {
   width: 48px;
   height: 48px;
-  background: rgba(0, 240, 255, 0.12);
-  border: 1px solid rgba(0, 240, 255, 0.35);
+  background: rgba(219, 228, 238, 0.12);
+  border: 1px solid rgba(219, 228, 238, 0.35);
   color: var(--anime-cyan);
   border-radius: 6px;
   margin-bottom: 0.75rem;
@@ -1601,13 +1602,13 @@
   font-family: var(--font-display);
   font-size: 1rem;
   margin-bottom: 0.4rem;
-  color: #ffffff;
+  color: #1d0d26;
 }
 
 .radiant-app .pillar-desc {
   font-size: 0.82rem;
   line-height: 1.5;
-  color: rgba(230, 225, 245, 0.8);
+  color: #4e3b5a;
 }
 
 /* ── 12. Reviews & VIP Newsletter ───────────────────────────────────────── */
@@ -1619,10 +1620,11 @@
 
 .radiant-app .press-quote-card {
   padding: 1rem 1.15rem;
-  background: rgba(18, 14, 38, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.18);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(29, 13, 38, 0.12);
   clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
   border-radius: 0;
+  color: #1d0d26;
 }
 
 .radiant-app .testimonials-grid {
@@ -1632,17 +1634,19 @@
 }
 
 .radiant-app .testimonial-card {
-  background: rgba(18, 14, 38, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.18);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(29, 13, 38, 0.12);
+  box-shadow: 0 10px 25px -5px rgba(29, 13, 38, 0.06);
   clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
   border-radius: 0;
   padding: 1.35rem 1.25rem;
+  color: #1d0d26;
 }
 
 .radiant-app .newsletter-card {
   background: linear-gradient(135deg, rgba(16, 11, 36, 0.95), rgba(28, 18, 60, 0.95));
-  border: 1px solid rgba(0, 240, 255, 0.35);
-  box-shadow: 0 0 40px rgba(0, 240, 255, 0.2), 0 0 80px rgba(255, 42, 133, 0.15);
+  border: 1px solid rgba(219, 228, 238, 0.35);
+  box-shadow: 0 0 40px rgba(219, 228, 238, 0.2), 0 0 80px rgba(245, 158, 11, 0.15);
   clip-path: polygon(16px 0%, 100% 0%, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0% 100%, 0% 16px);
   border-radius: 0;
   padding: 2.25rem 2rem;
@@ -1659,50 +1663,50 @@
   color: #05030a;
   font-family: var(--font-display);
   font-weight: 900;
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+  box-shadow: 0 0 12px rgba(219, 228, 238, 0.6);
   padding: 0.25rem 0.75rem;
 }
 
 /* ── 13. Footer ─────────────────────────────────────────────────────────── */
 .radiant-app .footer-section {
   background: #05030c;
-  border-top: 1px solid rgba(0, 240, 255, 0.2);
+  border-top: 1px solid rgba(219, 228, 238, 0.2);
   box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
   padding: 2.5rem 0 2rem;
 }
 
 .radiant-app .footer-col-title {
   font-family: var(--font-display);
-  color: var(--anime-cyan);
+  color: #f59e0b;
   letter-spacing: 0.1em;
 }
 
 .radiant-app .social-icon-btn {
-  background: rgba(18, 14, 38, 0.9);
-  border: 1px solid rgba(0, 240, 255, 0.25);
+  background: rgba(29, 14, 37, 0.9);
+  border: 1px solid rgba(219, 228, 238, 0.25);
   color: var(--anime-cyan);
 }
 
 .radiant-app .social-icon-btn:hover {
   background: var(--gradient-vapor);
   color: #06040d;
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+  box-shadow: 0 0 15px rgba(219, 228, 238, 0.6);
 }
 
 /* ── 14. Dedicated Account Page — Cyber Mecha Terminal ──────────────────── */
 .account-page-wrapper {
-  background: #070510;
+  background: #110815;
   position: relative;
 }
 
 .account-page-wrapper .account-top-bar {
-  border-bottom: 1px solid rgba(0, 240, 255, 0.25);
-  background: rgba(14, 10, 28, 0.92);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.12);
+  border-bottom: 1px solid rgba(219, 228, 238, 0.25);
+  background: rgba(18, 9, 23, 0.92);
+  box-shadow: 0 0 20px rgba(219, 228, 238, 0.12);
 }
 
 .account-page-wrapper .btn-back-to-shop {
-  background: rgba(0, 240, 255, 0.1);
+  background: rgba(219, 228, 238, 0.1);
   border: 1px solid var(--anime-cyan);
   color: var(--anime-cyan);
   font-family: var(--font-display);
@@ -1715,21 +1719,21 @@
 .account-page-wrapper .btn-back-to-shop:hover {
   background: var(--gradient-vapor);
   color: #06040d;
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.6);
+  box-shadow: 0 0 18px rgba(219, 228, 238, 0.6);
 }
 
 .account-page-wrapper .account-perks-showcase {
-  background: linear-gradient(135deg, rgba(18, 14, 38, 0.95), rgba(28, 18, 60, 0.95));
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  box-shadow: 0 0 35px rgba(0, 240, 255, 0.15);
+  background: linear-gradient(135deg, rgba(29, 14, 37, 0.95), rgba(28, 18, 60, 0.95));
+  border: 1px solid rgba(219, 228, 238, 0.3);
+  box-shadow: 0 0 35px rgba(219, 228, 238, 0.15);
   clip-path: polygon(14px 0%, 100% 0%, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0% 100%, 0% 14px);
   border-radius: 0;
 }
 
 .account-page-wrapper .account-form-box {
-  background: rgba(18, 14, 38, 0.88);
-  border: 1px solid rgba(255, 42, 133, 0.3);
-  box-shadow: 0 0 35px rgba(255, 42, 133, 0.15);
+  background: rgba(29, 14, 37, 0.88);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  box-shadow: 0 0 35px rgba(245, 158, 11, 0.15);
   clip-path: polygon(14px 0%, 100% 0%, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0% 100%, 0% 14px);
   border-radius: 0;
 }
@@ -1739,26 +1743,26 @@
   color: #06040d;
   font-family: var(--font-display);
   font-weight: 800;
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+  box-shadow: 0 0 15px rgba(219, 228, 238, 0.5);
 }
 
 .account-page-wrapper .auth-input:focus {
   border-color: var(--anime-cyan);
-  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.2), 0 0 15px rgba(0, 240, 255, 0.3);
+  box-shadow: 0 0 0 3px rgba(219, 228, 238, 0.2), 0 0 15px rgba(219, 228, 238, 0.3);
 }
 
 .account-page-wrapper .profile-hero-card {
   background: linear-gradient(135deg, rgba(20, 15, 42, 0.95), rgba(30, 20, 65, 0.95));
-  border: 1px solid rgba(0, 240, 255, 0.35);
-  box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+  border: 1px solid rgba(219, 228, 238, 0.35);
+  box-shadow: 0 0 30px rgba(219, 228, 238, 0.2);
   clip-path: polygon(14px 0%, 100% 0%, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0% 100%, 0% 14px);
   border-radius: 0;
 }
 
 .account-page-wrapper .profile-avatar-large {
   border: 2px solid var(--anime-cyan);
-  background: linear-gradient(135deg, #1b1236, #090615);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+  background: linear-gradient(135deg, #2b143a, #140a1a);
+  box-shadow: 0 0 20px rgba(219, 228, 238, 0.5);
 }
 
 .account-page-wrapper .profile-tab-btn.active {
@@ -1766,7 +1770,7 @@
   color: #06040d;
   font-family: var(--font-display);
   font-weight: 800;
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+  box-shadow: 0 0 15px rgba(219, 228, 238, 0.5);
 }
 
 /* ── 15. Telemetry & Mecha Spec Accents ──────────────────────────────────── */
@@ -1789,7 +1793,7 @@
 .radiant-app .mecha-code-sub {
   font-family: var(--font-display);
   font-size: 0.62rem;
-  color: rgba(0, 240, 255, 0.7);
+  color: rgba(219, 228, 238, 0.7);
   letter-spacing: 0.12em;
   margin-top: 0.15rem;
   margin-bottom: 0.4rem;
@@ -1807,8 +1811,8 @@
   font-size: 0.62rem;
   font-weight: 700;
   color: var(--anime-cyan);
-  background: rgba(0, 240, 255, 0.08);
-  border: 1px solid rgba(0, 240, 255, 0.3);
+  background: rgba(219, 228, 238, 0.08);
+  border: 1px solid rgba(219, 228, 238, 0.3);
   padding: 0.2rem 0.55rem;
   letter-spacing: 0.08em;
 }
@@ -1819,7 +1823,7 @@
   gap: 0.6rem;
   font-family: var(--font-display);
   font-size: 0.65rem;
-  color: rgba(0, 240, 255, 0.8);
+  color: rgba(219, 228, 238, 0.8);
   letter-spacing: 0.12em;
   margin: 0.4rem 0;
 }
@@ -2344,10 +2348,10 @@
     left: 0;
     right: 0;
     height: 64px;
-    background: rgba(10, 6, 24, 0.96);
+    background: rgba(17, 8, 21, 0.96);
     backdrop-filter: blur(20px);
-    border-top: 1px solid rgba(0, 240, 255, 0.4);
-    box-shadow: 0 -5px 25px rgba(0, 240, 255, 0.2);
+    border-top: 1px solid rgba(219, 228, 238, 0.4);
+    box-shadow: 0 -5px 25px rgba(219, 228, 238, 0.2);
     z-index: 9999;
     justify-content: space-around;
     align-items: center;

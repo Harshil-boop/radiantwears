@@ -226,7 +226,7 @@ export const CheckoutModal = () => {
           particleCount: 140,
           spread: 90,
           origin: { y: 0.6 },
-          colors: ['#00f0ff', '#ff2a85', '#10b981', '#f59e0b', '#ffffff']
+          colors: ['#f59e0b', '#fbbf24', '#dbe4ee', '#ffffff', '#8b3fb0']
         });
       } catch (err) {
         // ignore
@@ -269,7 +269,7 @@ export const CheckoutModal = () => {
         {/* Modal Header */}
         <div className="checkout-modal-header">
           <div className="checkout-title-row">
-            <Lock size={18} color="var(--anime-cyan, #00f0ff)" />
+            <Lock size={18} color="var(--anime-cyan, #dbe4ee)" />
             <h3 className="checkout-title">
               {step === 'form' 
                 ? (currentUser ? 'RADIANT ATELIER SECURE CHECKOUT' : 'AUTHENTICATION REQUIRED') 
@@ -290,7 +290,7 @@ export const CheckoutModal = () => {
           <div className="checkout-auth-gate-wrap animate-fade-in">
             <div className="auth-gate-banner">
               <div className="gate-icon-box">
-                <Lock size={32} color="var(--anime-cyan, #00f0ff)" />
+                <Lock size={32} color="var(--anime-cyan, #dbe4ee)" />
               </div>
               <h3 className="gate-title">SIGN IN TO PROCEED WITH YOUR ORDER</h3>
               <p className="gate-desc">
@@ -483,7 +483,7 @@ export const CheckoutModal = () => {
               {/* 1. Contact & Customer Details */}
               <div className="form-section-block">
                 <div className="section-header-title">
-                  <Phone size={16} color="var(--anime-cyan, #00f0ff)" />
+                  <Phone size={16} color="var(--anime-cyan, #dbe4ee)" />
                   <h4>1. Contact & Dispatch Verification</h4>
                 </div>
 
@@ -529,7 +529,7 @@ export const CheckoutModal = () => {
               {/* 2. Shipping & Delivery Address */}
               <div className="form-section-block">
                 <div className="section-header-title">
-                  <MapPin size={16} color="var(--anime-cyan, #00f0ff)" />
+                  <MapPin size={16} color="var(--anime-cyan, #dbe4ee)" />
                   <h4>2. Delivery Address</h4>
                 </div>
 
@@ -585,7 +585,7 @@ export const CheckoutModal = () => {
               {/* 3. Mode of Payment Selection */}
               <div className="form-section-block">
                 <div className="section-header-title">
-                  <CreditCard size={16} color="var(--anime-magenta, #ff2a85)" />
+                  <CreditCard size={16} color="var(--anime-magenta, #f59e0b)" />
                   <h4>3. Mode of Payment</h4>
                 </div>
 

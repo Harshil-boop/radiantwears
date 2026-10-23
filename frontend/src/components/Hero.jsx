@@ -59,10 +59,10 @@ export const Hero = () => {
   };
 
   const chromaOptions = [
-    { id: 'cyan', label: 'CYBER CYAN', color: '#00f0ff' },
-    { id: 'green', label: 'RAZER LIME', color: '#00ff66' },
-    { id: 'purple', label: 'PLASMA VIOLET', color: '#a855f7' },
-    { id: 'red', label: 'ROG CRIMSON', color: '#ff0055' },
+    { id: 'marigold', label: 'MARIGOLD GLOW', color: '#f59e0b' },
+    { id: 'silver', label: 'ICE SILVER', color: '#dbe4ee' },
+    { id: 'aubergine', label: 'DEEP AUBERGINE', color: '#8b3fb0' },
+    { id: 'amber', label: 'SOLAR AMBER', color: '#ea580c' },
     { id: 'spectrum', label: 'CHROMA RGB', isSpectrum: true }
   ];
 

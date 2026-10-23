@@ -3,34 +3,53 @@
    ========================================================================== */
 
 :root {
-  /* Color Palette - Dark Luxury Mode (Default) */
-  --bg-primary: #0a0a0c;
-  --bg-secondary: #121216;
-  --bg-tertiary: #1a1a22;
-  --bg-elevated: #21212c;
-  --bg-card: rgba(22, 22, 28, 0.85);
-  
-  --text-primary: #f5f5f7;
-  --text-secondary: #a3a3b2;
-  --text-muted: #6e6e80;
-  --text-inverse: #0a0a0c;
+  /* Color Palette - Ice Silver Canvas, Deep Aubergine Ink & Radiant Marigold (Image 2 Aesthetic) */
+  --bg-primary: #ebe8e2;       /* Ice Silver canvas (Image 2) */
+  --bg-secondary: #e2ded7;     /* Soft Ice Silver layer */
+  --bg-tertiary: #d8d4cb;      /* Muted Ice Silver panel */
+  --bg-elevated: #f5f3ee;      /* Luminous Ice Silver elevation */
+  --bg-card: rgba(255, 255, 255, 0.88);
 
-  /* Accent Tones */
-  --accent-gold: #e5b869;
-  --accent-gold-hover: #f3cb82;
-  --accent-gold-glow: rgba(229, 184, 105, 0.25);
+  /* Deep Aubergine (Velvety dark ink & contrast structures) */
+  --aubergine-deep: #1d0d26;
+  --aubergine-surface: #2b1335;
+  --aubergine-accent: #3d1a4a;
+  --aubergine-glow: rgba(29, 13, 38, 0.15);
+
+  /* Ice Silver */
+  --silver-ice: #ebe8e2;
+  --silver-ice-light: #f5f3ee;
+  --silver-ice-muted: #8b7d94;
+  --silver-ice-border: rgba(29, 13, 38, 0.10);
+  --silver-ice-glow: rgba(235, 232, 226, 0.4);
+
+  --text-primary: #1d0d26;     /* Deep Aubergine ink */
+  --text-secondary: #4e3b5a;   /* Aubergine slate */
+  --text-muted: #7a6686;       /* Muted Aubergine */
+  --text-inverse: #f5f3ee;     /* Ice Silver on dark elements */
+
+  /* Marigold (Radiant floral bloom & active accents) */
+  --marigold-primary: #f59e0b;
+  --marigold-bright: #fbbf24;
+  --marigold-deep: #d97706;
+  --marigold-glow: rgba(245, 158, 11, 0.35);
+
+  --accent-gold: #f59e0b;      /* Radiant Marigold */
+  --accent-gold-hover: #d97706;/* Rich Amber Marigold */
+  --accent-gold-glow: rgba(245, 158, 11, 0.35);
   --accent-amber: #d97706;
+  --accent-marigold: #f59e0b;
   --accent-rose: #f43f5e;
   --accent-emerald: #10b981;
-  --accent-cyan: #06b6d4;
+  --accent-cyan: #f59e0b;
 
-  /* Glassmorphism & Borders */
-  --glass-bg: rgba(14, 14, 18, 0.75);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-border-hover: rgba(229, 184, 105, 0.35);
+  /* Glassmorphism & Hairline Editorial Borders */
+  --glass-bg: rgba(235, 232, 226, 0.88);
+  --glass-border: rgba(29, 13, 38, 0.10);
+  --glass-border-hover: rgba(245, 158, 11, 0.5);
   --glass-blur: blur(16px);
-  --card-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7), 0 0 1px 1px rgba(255, 255, 255, 0.05);
-  --glow-shadow: 0 0 30px -5px rgba(229, 184, 105, 0.3);
+  --card-shadow: 0 15px 35px -10px rgba(29, 13, 38, 0.08), 0 0 1px 1px rgba(29, 13, 38, 0.05);
+  --glow-shadow: 0 0 32px -5px rgba(245, 158, 11, 0.4);
 
   /* Layout & Spacing */
   --radius-xs: 4px;
@@ -49,28 +68,30 @@
   --transition-slow: 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Light Luxury Mode */
-[data-theme="light"] {
-  --bg-primary: #fcfbf8;
-  --bg-secondary: #f4f2eb;
-  --bg-tertiary: #e9e6dd;
-  --bg-elevated: #ffffff;
-  --bg-card: rgba(255, 255, 255, 0.9);
+/* Light / Silver Theme Consistency */
+[data-theme="silver"],
+[data-theme="light"],
+[data-theme="dark"] {
+  --bg-primary: #ebe8e2;
+  --bg-secondary: #e2ded7;
+  --bg-tertiary: #d8d4cb;
+  --bg-elevated: #f5f3ee;
+  --bg-card: rgba(255, 255, 255, 0.88);
 
-  --text-primary: #121215;
-  --text-secondary: #585866;
-  --text-muted: #8d8d9b;
-  --text-inverse: #ffffff;
+  --text-primary: #1d0d26;
+  --text-secondary: #4e3b5a;
+  --text-muted: #7a6686;
+  --text-inverse: #f5f3ee;
 
-  --accent-gold: #b3822a;
-  --accent-gold-hover: #986d1f;
-  --accent-gold-glow: rgba(179, 130, 42, 0.2);
+  --accent-gold: #f59e0b;
+  --accent-gold-hover: #d97706;
+  --accent-gold-glow: rgba(245, 158, 11, 0.35);
 
-  --glass-bg: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(0, 0, 0, 0.07);
-  --glass-border-hover: rgba(179, 130, 42, 0.4);
-  --card-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.08), 0 0 1px 1px rgba(0, 0, 0, 0.04);
-  --glow-shadow: 0 0 25px -5px rgba(179, 130, 42, 0.2);
+  --glass-bg: rgba(235, 232, 226, 0.88);
+  --glass-border: rgba(29, 13, 38, 0.10);
+  --glass-border-hover: rgba(245, 158, 11, 0.5);
+  --card-shadow: 0 15px 35px -10px rgba(29, 13, 38, 0.08), 0 0 1px 1px rgba(29, 13, 38, 0.05);
+  --glow-shadow: 0 0 30px -5px rgba(245, 158, 11, 0.35);
 }
 
 /* Base Reset */
@@ -111,7 +132,14 @@ h1, h2, h3, .font-display {
 
 /* Luxury Radiant Gradients & Glows */
 .text-radiant-gold {
-  background: linear-gradient(135deg, #fff2cc 0%, var(--accent-gold) 50%, #b8862d 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #fbbf24 45%, #f59e0b 75%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-radiant-silver {
+  background: linear-gradient(135deg, #ffffff 0%, #dbe4ee 50%, #9cb3c9 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -122,7 +150,7 @@ h1, h2, h3, .font-display {
 }
 
 .bg-radiant-gradient {
-  background: linear-gradient(135deg, #181820 0%, #0d0d10 100%);
+  background: linear-gradient(135deg, #f5f3ee 0%, #ebe8e2 100%);
 }
 
 .radiant-glow-sphere {
@@ -143,7 +171,7 @@ h1, h2, h3, .font-display {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--bg-tertiary);
+  background: #d8d4cb;
   border-radius: 4px;
   border: 2px solid var(--bg-primary);
 }
@@ -193,40 +221,42 @@ h1, h2, h3, .font-display {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #e5b869 0%, #c99846 100%);
-  color: #0a0a0c;
-  box-shadow: 0 4px 20px -2px rgba(229, 184, 105, 0.4);
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
+  color: #1d0d26;
+  font-weight: 700;
+  box-shadow: 0 4px 22px -2px rgba(245, 158, 11, 0.45);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #f0c57c 0%, #d8a652 100%);
-  box-shadow: 0 8px 25px -2px rgba(229, 184, 105, 0.6);
+  background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 55%, #ea8503 100%);
+  box-shadow: 0 8px 28px -2px rgba(245, 158, 11, 0.65);
   transform: translateY(-2px);
 }
 
 .btn-secondary {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-  border: 1px solid var(--glass-border);
+  background: #1d0d26;
+  color: #f5f3ee;
+  border: 1px solid #1d0d26;
   backdrop-filter: var(--glass-blur);
 }
 
 .btn-secondary:hover {
-  border-color: var(--glass-border-hover);
-  background: var(--bg-tertiary);
+  border-color: #f59e0b;
+  background: #2b1335;
+  color: #fbbf24;
   transform: translateY(-2px);
 }
 
 .btn-outline {
   background: transparent;
-  color: var(--text-primary);
-  border: 1px solid var(--glass-border);
+  color: #1d0d26;
+  border: 1px solid rgba(29, 13, 38, 0.2);
 }
 
 .btn-outline:hover {
   border-color: var(--accent-gold);
   color: var(--accent-gold);
-  background: rgba(229, 184, 105, 0.05);
+  background: rgba(245, 158, 11, 0.08);
 }
 
 .btn-icon {
@@ -237,15 +267,15 @@ h1, h2, h3, .font-display {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-elevated);
-  border: 1px solid var(--glass-border);
-  color: var(--text-primary);
+  background: #f5f3ee;
+  border: 1px solid rgba(29, 13, 38, 0.12);
+  color: #1d0d26;
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
 .btn-icon:hover {
-  background: var(--bg-tertiary);
+  background: #ffffff;
   border-color: var(--accent-gold);
   color: var(--accent-gold);
   transform: scale(1.05);
@@ -280,9 +310,9 @@ h1, h2, h3, .font-display {
 }
 
 .badge-gold {
-  background: rgba(229, 184, 105, 0.15);
+  background: rgba(245, 158, 11, 0.16);
   color: var(--accent-gold);
-  border: 1px solid rgba(229, 184, 105, 0.3);
+  border: 1px solid rgba(245, 158, 11, 0.35);
 }
 
 .badge-new {
