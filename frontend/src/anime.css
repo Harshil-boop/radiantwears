@@ -759,9 +759,11 @@
 
 .radiant-app .floating-showcase-container {
   position: relative;
-  background: linear-gradient(145deg, rgba(37, 18, 48, 0.88), rgba(17, 8, 21, 0.94));
-  border: 1px solid rgba(219, 228, 238, 0.35);
-  box-shadow: 0 0 35px rgba(219, 228, 238, 0.2), 0 0 70px rgba(245, 158, 11, 0.15);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(245, 242, 236, 0.92));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(29, 13, 38, 0.14);
+  box-shadow: 0 20px 45px -8px rgba(29, 13, 38, 0.10), 0 0 35px rgba(245, 158, 11, 0.18);
   clip-path: polygon(18px 0%, 100% 0%, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0% 100%, 0% 18px);
   padding: 1.25rem;
 }
@@ -779,8 +781,8 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  background: rgba(17, 8, 21, 0.8);
-  border: 1px solid rgba(219, 228, 238, 0.25);
+  background: rgba(235, 232, 226, 0.85);
+  border: 1px solid rgba(29, 13, 38, 0.12);
   padding: 0.25rem;
   border-radius: 4px;
 }
@@ -791,7 +793,7 @@
   gap: 0.35rem;
   background: transparent;
   border: none;
-  color: var(--text-muted);
+  color: var(--text-secondary, #4e3b5a);
   font-family: var(--font-display);
   font-size: 0.68rem;
   font-weight: 800;
@@ -803,13 +805,14 @@
 }
 
 .radiant-app .mode-btn:hover {
-  color: #ffffff;
+  color: #1d0d26;
+  background: rgba(255, 255, 255, 0.6);
 }
 
 .radiant-app .mode-btn.active {
-  background: var(--anime-cyan);
-  color: #000000;
-  box-shadow: 0 0 12px var(--anime-cyan);
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  color: #1d0d26;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.4);
 }
 
 .radiant-app .overdrive-btn {
@@ -844,8 +847,8 @@
   gap: 0.5rem;
   margin-bottom: 0.75rem;
   padding: 0.35rem 0.65rem;
-  background: rgba(17, 8, 21, 0.85);
-  border: 1px solid rgba(219, 228, 238, 0.2);
+  background: rgba(235, 232, 226, 0.85);
+  border: 1px solid rgba(29, 13, 38, 0.12);
   border-radius: 4px;
   flex-wrap: wrap;
 }
@@ -855,7 +858,7 @@
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: var(--anime-cyan);
+  color: #1d0d26;
 }
 
 .radiant-app .chroma-buttons {
@@ -869,9 +872,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  background: rgba(29, 14, 37, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: rgba(230, 225, 245, 0.8);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(29, 13, 38, 0.14);
+  color: #1d0d26;
   font-family: var(--font-display);
   font-size: 0.6rem;
   font-weight: 700;
@@ -879,19 +882,20 @@
   border-radius: 3px;
   cursor: pointer;
   transition: all var(--transition-fast);
+  box-shadow: 0 1px 3px rgba(29, 13, 38, 0.05);
 }
 
 .radiant-app .chroma-btn:hover {
-  border-color: var(--anime-cyan);
-  color: #fff;
-  box-shadow: 0 0 10px rgba(219, 228, 238, 0.4);
+  border-color: #f59e0b;
+  color: #d97706;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
 }
 
 .radiant-app .chroma-btn.active {
-  border-color: var(--anime-cyan);
-  color: #fff;
-  background: rgba(219, 228, 238, 0.2);
-  box-shadow: 0 0 12px var(--anime-cyan);
+  border-color: #f59e0b;
+  color: #1d0d26;
+  background: rgba(245, 158, 11, 0.18);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
 }
 
 .radiant-app .chroma-color-dot {
@@ -1184,7 +1188,7 @@
   justify-content: space-between;
   margin-top: 0.85rem;
   padding-top: 0.75rem;
-  border-top: 1px solid rgba(219, 228, 238, 0.2);
+  border-top: 1px solid rgba(29, 13, 38, 0.12);
 }
 
 .radiant-app .hud-metric {
@@ -1197,7 +1201,7 @@
   font-family: var(--font-display);
   font-size: 0.65rem;
   font-weight: 800;
-  color: var(--anime-cyan);
+  color: #d97706;
   letter-spacing: 0.1em;
 }
 
@@ -1205,7 +1209,7 @@
   font-family: var(--font-display);
   font-size: 0.68rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #1d0d26;
 }
 
 .radiant-app .hud-waveform {
@@ -1217,7 +1221,7 @@
 
 .radiant-app .wave-bar {
   width: 3px;
-  background: var(--anime-cyan);
+  background: linear-gradient(to top, #f59e0b, #fbbf24);
   border-radius: 1px;
 }
 
